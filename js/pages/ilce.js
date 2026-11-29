@@ -15,9 +15,10 @@ const ilceId  = params.get('id');
 async function yukle() {
   if (!ilceId) { window.location.href = './index.html'; return; }
 
-  // Use Case ile ilçe getir
-  const ilceEntity = await container.ilce.getById().execute(ilceId);
-  if (!ilceEntity) { window.location.href = './index.html'; return; }
+  try {
+    // Use Case ile ilçe getir
+    const ilceEntity = await container.ilce.getById().execute(ilceId);
+    if (!ilceEntity) { window.location.href = './index.html'; return; }
 
   // Entity'yi plain object'e çevir
   const ilce = {
@@ -158,6 +159,13 @@ async function yukle() {
       ? ilce.instagram
       : `https://instagram.com/${ilce.instagram.replace('@', '')}`;
     igBolum.style.display = '';
+  }
+
+  } catch (err) {
+    console.error('İlçe sayfası yüklenemedi:', err);
+    const yukleniyor = document.getElementById('yukleniyor');
+    if (yukleniyor) yukleniyor.innerHTML =
+      `<div class="empty-state"><div class="owl-icon">🦉</div><p>Bir hata oluştu. Lütfen sayfayı yenileyin.</p></div>`;
   }
 }
 
