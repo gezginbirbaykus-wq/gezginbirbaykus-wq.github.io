@@ -30,8 +30,18 @@ export class FirebaseHaritaRepository extends IHaritaRepository {
   async getByUlke(ulke) {
     const collectionName = this._getCollectionName(ulke);
     const snapshot = await getDocs(collection(this.db, collectionName));
-    // Koleksiyondan okundu; ulke alanı eksikse koleksiyona göre tamamla
-    return snapshot.docs.map(d => HaritaEslesme.fromFirestore(d, ulke));
+    const sonuclar = [];
+    snapshot.docs.forEach(d => {
+      const data = d.data();
+      // svgId veya shapeId olmayan bozuk kayıtları sessizce atla
+      if (!data.svgId && !data.shapeId) return;
+      try {
+        sonuclar.push(HaritaEslesme.fromFirestore(d, ulke));
+      } catch (e) {
+        console.warn(`HaritaEslesme atlandı (${d.id}):`, e.message);
+      }
+    });
+    return sonuclar;
   }
 
   async save(docId, eslesme) {
