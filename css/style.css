@@ -82,7 +82,7 @@ img { max-width: 100%; display: block; }
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 32px;
-  height: 68px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -91,24 +91,20 @@ img { max-width: 100%; display: block; }
 .logo-area {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-shrink: 0;
+  text-decoration: none;
 }
 
 .logo-area img {
-  height: 52px;
-  width: 52px;
+  height: 48px;
+  width: 48px;
   object-fit: contain;
+  display: block;
 }
 
 [data-theme="dark"] .logo-area img {
   mix-blend-mode: normal;
   filter: brightness(0) invert(1);
-}
-.logo-text {
-  font-family: 'Sanchez', serif;
-  font-size: 1.2rem;
-  font-style: italic;
-  color: var(--brown);
 }
 
 .header-right {
@@ -1075,8 +1071,8 @@ img { max-width: 100%; display: block; }
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .header-inner { padding: 0 12px; }
-  .logo-text { font-size: 1rem; }
-  .logo-area img { height: 36px; width: 36px; }
+  .logo-area img { height: 40px; width: 40px; }
+  .header-inner { padding: 0 16px; height: 56px; }
   .hero h1 { font-size: 1.3rem; white-space: normal; }
   .main-content { padding: 36px 16px 80px; }
   .page-hero h1 { font-size: 1.9rem; }
@@ -1093,6 +1089,8 @@ img { max-width: 100%; display: block; }
   padding: 16px 4px 20px;
   border-bottom: 1px solid var(--border-light);
   margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
 }
 .akordeon-ulke {
   border: 1px solid var(--border);
@@ -1624,11 +1622,19 @@ img { max-width: 100%; display: block; }
 .leaflet-control-attribution { display: none !important; }
 
 /* ===== LEAFLET ZOOM KONTROL ===== */
+/* z-index 100'ün altında kalmalı (sticky header = 100) */
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 90 !important;
+}
+
 .leaflet-control-zoom {
   border: 1px solid var(--border) !important;
   border-radius: 10px !important;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;
+  margin-top: 12px !important;
+  margin-left: 12px !important;
 }
 
 .leaflet-control-zoom a {
