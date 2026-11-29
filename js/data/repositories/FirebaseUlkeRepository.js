@@ -37,6 +37,16 @@ export class FirebaseUlkeRepository extends IUlkeRepository {
     return Ulke.fromFirestore(docSnap);
   }
 
+  async getByAd(ad) {
+    if (!ad) return null;
+    const snapshot = await getDocs(collection(this.db, this.collectionName));
+    const hedef = ad.toLocaleLowerCase('tr').trim();
+    const bulunan = snapshot.docs.find(d =>
+      (d.data().ad || '').toLocaleLowerCase('tr').trim() === hedef
+    );
+    return bulunan ? Ulke.fromFirestore(bulunan) : null;
+  }
+
   async create(ulke) {
     const data = {
       ...ulke.toFirestore(),

@@ -23,6 +23,16 @@ export class IUlkeRepository {
   }
 
   /**
+   * Ada göre ülke arar (büyük/küçük harf duyarsız karşılaştırma için
+   * tüm koleksiyon çekilir, uygulama tarafında filtrelenir).
+   * @param {string} ad
+   * @returns {Promise<Ulke|null>}
+   */
+  async getByAd(ad) {
+    throw new Error('Method not implemented');
+  }
+
+  /**
    * @param {Ulke} ulke
    * @returns {Promise<string>} Created document ID
    */

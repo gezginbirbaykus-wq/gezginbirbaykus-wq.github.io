@@ -2,7 +2,9 @@
  * Use Case: UpdateUlke
  * Clean Architecture - Domain Layer
  *
- * Kısmi güncellemeyi destekler: gelen alanlar mevcut kayıtla birleştirilir.
+ * Business Rules:
+ *   - Ülke adı başka bir ülkeye ait olamaz (duplicate)
+ *   - Kısmi güncelleme desteklenir (mevcut veriyle birleştirme)
  */
 
 import { Ulke } from '../../entities/Ulke.js';
@@ -32,6 +34,14 @@ export class UpdateUlke {
         birlesik[k] = v;
       }
     });
+
+    // Business rule: ad başka ülkeye mi ait?
+    if (birlesik.ad !== existing.ad) {
+      const cakisan = await this.ulkeRepository.getByAd(birlesik.ad);
+      if (cakisan && cakisan.id !== id) {
+        throw new Error(`"${birlesik.ad}" adında bir ülke zaten var`);
+      }
+    }
 
     // Entity validation
     const ulke = new Ulke({ ...birlesik, id });
