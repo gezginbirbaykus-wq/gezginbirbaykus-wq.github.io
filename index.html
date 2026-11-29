@@ -369,8 +369,8 @@
           getDocs(collection(db, 'ilceler')),
           getDocs(collection(db, 'iller')),
           getDocs(collection(db, 'haritaEslesme')),
-          fetch('./assets/ilce.geojson').then(r=>r.json()),
-          fetch('./assets/il.geojson').then(r=>r.json()),
+          fetch('./assets/ilce.geojson?v=' + Date.now()).then(r=>r.json()),
+          fetch('./assets/il.geojson?v=' + Date.now()).then(r=>r.json()),
         ]);
 
         const illerMap = {};
