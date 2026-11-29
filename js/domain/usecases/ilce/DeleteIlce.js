@@ -2,8 +2,8 @@
  * Use Case: DeleteIlce
  * Clean Architecture - Domain Layer
  *
- * Business Rule: İlçe silinirken ona bağlı harita eşleşme
- * kayıtları da temizlenir (orphan kayıt kalmaz).
+ * Sıra önemli: önce ilçe silinir, sonra orphan harita kayıtları temizlenir.
+ * İlçe silinemezse harita kayıtları dokunulmadan kalır.
  */
 export class DeleteIlce {
   constructor(ilceRepository, haritaRepository) {
@@ -21,9 +21,14 @@ export class DeleteIlce {
       throw new Error('İlçe bulunamadı');
     }
 
-    // Harita eşleşmelerini temizle (TR + SRB)
-    await this.haritaRepository.removeByIlceId(id);
-
+    // Önce ilçeyi sil — başarısız olursa harita kayıtları bozulmaz
     await this.ilceRepository.delete(id);
+
+    // Sonra orphan harita eşleşmelerini temizle (hata olursa loglayıp devam et)
+    try {
+      await this.haritaRepository.removeByIlceId(id);
+    } catch (err) {
+      console.warn('Harita orphan temizliği başarısız (ilçe silindi):', err.message);
+    }
   }
 }

@@ -13,7 +13,7 @@ import { getContainer } from './infrastructure/DIContainer.js';
 
 const container = getContainer();
 
-// ── Normalize yardımcısı ──────────────────────────────────────────────────
+// ── Normalize yardımcısı (admin/utils.js ile aynı mantık) ─────────────────
 function hn(ad) {
   return (ad || '')
     .toLowerCase()
@@ -45,8 +45,8 @@ export async function haritaTrYukle() {
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
       container.harita.get().execute('TR'),
-      fetch('./assets/ilce.geojson?v=' + Date.now()).then(r => r.json()),
-      fetch('./assets/il.geojson?v='   + Date.now()).then(r => r.json()),
+      fetch('./assets/ilce.geojson?v=2').then(r => r.json()),
+      fetch('./assets/il.geojson?v=2').then(r => r.json()),
     ]);
 
     // Entity'leri plain object'e çevir

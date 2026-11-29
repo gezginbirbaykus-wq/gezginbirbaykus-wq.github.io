@@ -4,6 +4,7 @@
 
 /**
  * Alert kutusu göster, 4 saniye sonra temizler.
+ * Mesaj textContent ile yazılır — XSS'e karşı güvenli.
  * @param {string} alertId
  * @param {string} mesaj
  * @param {'success'|'error'} tip
@@ -11,7 +12,14 @@
 export function goster(alertId, mesaj, tip = 'success') {
   const el = document.getElementById(alertId);
   if (!el) return;
-  el.innerHTML = `<div class="alert alert-${tip}">${mesaj}</div>`;
+
+  const div = document.createElement('div');
+  div.className = `alert alert-${tip}`;
+  div.textContent = mesaj;   // innerHTML değil — raw HTML enjeksiyonunu engeller
+
+  el.innerHTML = '';
+  el.appendChild(div);
+
   setTimeout(() => { el.innerHTML = ''; }, 4000);
 }
 

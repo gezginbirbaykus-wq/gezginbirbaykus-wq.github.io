@@ -15,7 +15,14 @@ const puanOpak  = p => (p === 0 ? 0.6 : 0.85);
 const fillColor = (p, kayitli) => (p > 0 ? puanRenk(p) : kayitli ? '#ffffff' : '#d8d4ce');
 const fillOpak  = (p, kayitli) => (p > 0 ? 0.85 : kayitli ? 0.9 : 0.55);
 
+// Modül seviyesinde instance — çift init'i engeller
+let _trHaritaInstance = null;
+
 export async function adminTrHaritaYukle() {
+  if (_trHaritaInstance) {
+    _trHaritaInstance.invalidateSize();
+    return;
+  }
   const yukleEl  = document.getElementById('admin-harita-yukle');
   const haritaEl = document.getElementById('admin-harita');
   if (!yukleEl || !haritaEl) return;
@@ -26,8 +33,8 @@ export async function adminTrHaritaYukle() {
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
       container.harita.get().execute('TR'),
-      fetch('./assets/ilce.geojson?v=' + Date.now()).then(r => r.json()),
-      fetch('./assets/il.geojson?v='   + Date.now()).then(r => r.json()),
+      fetch('./assets/ilce.geojson?v=2').then(r => r.json()),
+      fetch('./assets/il.geojson?v=2').then(r => r.json()),
     ]);
 
     // ── Veri yapıları ─────────────────────────────────────────────────────
@@ -88,6 +95,7 @@ export async function adminTrHaritaYukle() {
       minZoom: 5, maxZoom: 10,
       maxBounds: [[33.5, 22.0], [44.5, 48.0]], maxBoundsViscosity: 0.85,
     });
+    _trHaritaInstance = harita;
 
     // Reset butonu
     const ResetCtrl = L.Control.extend({

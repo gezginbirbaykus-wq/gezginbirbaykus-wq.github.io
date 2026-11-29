@@ -14,7 +14,14 @@ const srbRenk  = p => RENK[p] ?? RENK[0];
 const srbFill  = (p, k) => (p > 0 ? srbRenk(p) : k ? '#ffffff' : '#d8d4ce');
 const srbOpak  = (p, k) => (p > 0 ? 0.85 : k ? 0.9 : 0.55);
 
+// Modül seviyesinde instance — çift init'i engeller
+let _srbHaritaInstance = null;
+
 export async function adminSrbHaritaYukle() {
+  if (_srbHaritaInstance) {
+    _srbHaritaInstance.invalidateSize();
+    return;
+  }
   const yukleEl = document.getElementById('srb-admin-yukle');
   const srbEl   = document.getElementById('srb-admin-harita');
   if (!yukleEl || !srbEl) return;
@@ -52,6 +59,7 @@ export async function adminSrbHaritaYukle() {
       minZoom: 6, maxZoom: 11,
       maxBounds: [[41.5, 17.5], [46.5, 24.5]], maxBoundsViscosity: 0.85,
     });
+    _srbHaritaInstance = srbHarita;
 
     // Reset butonu
     const SrbReset = L.Control.extend({

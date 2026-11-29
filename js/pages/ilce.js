@@ -136,10 +136,20 @@ async function yukle() {
 
   // Harita embed
   if (ilce.haritaEmbed) {
-    const haritaBolum  = document.getElementById('harita-bolum');
-    const haritaWrapper = document.getElementById('harita-wrapper');
-    haritaWrapper.innerHTML = `<iframe src="${ilce.haritaEmbed}" allowfullscreen loading="lazy"></iframe>`;
-    haritaBolum.style.display = '';
+    const url = ilce.haritaEmbed.trim();
+    // Sadece Google Maps embed URL'lerine izin ver
+    const izinliDomain = /^https:\/\/(www\.)?google\.com\/maps\/embed/;
+    if (izinliDomain.test(url)) {
+      const haritaBolum   = document.getElementById('harita-bolum');
+      const haritaWrapper = document.getElementById('harita-wrapper');
+      const iframe = document.createElement('iframe');
+      iframe.src             = url;
+      iframe.allowFullscreen = true;
+      iframe.loading         = 'lazy';
+      haritaWrapper.innerHTML = '';
+      haritaWrapper.appendChild(iframe);
+      haritaBolum.style.display = '';
+    }
   }
 
   // Instagram

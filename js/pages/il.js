@@ -39,10 +39,11 @@ async function yukle() {
     }
 
     // Hero
-    if (il.kapakFotograf) {
-      document.getElementById('il-kapak-foto').src     = il.kapakFotograf;
-      document.getElementById('il-ad').textContent    = il.ad;
-      document.getElementById('il-aciklama').textContent = il.plaka ? `Plaka: ${il.plaka}` : '';
+    if (il.kapakFotograf || il.fotograf) {
+      const heroFoto = il.kapakFotograf || il.fotograf;
+      document.getElementById('il-kapak-foto').src        = heroFoto;
+      document.getElementById('il-ad').textContent        = il.ad;
+      document.getElementById('il-aciklama').textContent  = il.plaka ? `Plaka: ${il.plaka}` : '';
       document.getElementById('il-kapak-hero').style.display   = '';
       document.getElementById('il-hero-no-foto').style.display = 'none';
     } else {
