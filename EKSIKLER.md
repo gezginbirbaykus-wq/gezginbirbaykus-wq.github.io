@@ -1,7 +1,7 @@
-# ✅ Clean Architecture — Tamamlanan Durum
+# ✅ Clean Architecture — Proje Durumu
 
-> Son güncelleme: `db/` ve `firestore.js` katmanları kaldırıldı,
-> tüm UI dosyaları direkt Container (Use Case) kullanıyor.
+> Tüm planlı işler tamamlandı. Kalan tek uzun vadeli öneri:
+> TypeScript migration (opsiyonel).
 
 ## Mimari (son hali)
 
@@ -26,29 +26,28 @@ Firestore
 - [x] Admin UI (10 dosya) → direkt Container
 - [x] Presentation (accordion, pages, haritalar) → direkt Container
 - [x] `js/db/` ve `js/firestore.js` silindi — ara katman yok
-- [x] Ilce entity: aciklama, kapakFotograf, icerikFotolar, haritaEmbed,
-      instagram, durum alanları kaybolmuyor (veri kaybı bug'ı düzeltildi)
-- [x] HaritaEslesme: ilceId opsiyonel (sadece puan kaydı çalışıyor),
-      svgId/shapeId uyumu, puan + topo alanları
+- [x] Ilce entity: tüm içerik alanları kaybolmuyor (veri kaybı bug'ı düzeltildi)
+- [x] HaritaEslesme: ilceId opsiyonel, svgId/shapeId uyumu, topo alanları
 - [x] Update* use case'leri kısmi güncellemeyi destekliyor (merge)
 - [x] DeleteIlce → harita eşleşme orphan kayıtlarını da temizliyor
+- [x] Duplicate ülke adı kontrolü (Create + Update, harf duyarsız)
+- [x] Unit testler: 33 test, `npm test` (node --test, Firebase'siz)
+- [x] Firestore güvenlik kuralları: `firestore.rules` (koleksiyon bazlı,
+      tanımsız koleksiyonlar kapalı)
+- [x] Tek kullanımlık scriptler (guncelle.py, svg_duzenle.py) kaldırıldı
 - [x] Türkçe encoding bozuklukları giderildi
-- [x] Eski `puan`'sız ilçe kayıtları: puan, `durum`'dan türetiliyor
 
-## Kalanlar (opsiyonel, öncelik sırasıyla)
+## Senin yapman gerekenler (tek seferlik, elle)
 
-1. **Unit testler** — Vitest/Jest + Mock Repository (domain katmanı
-   Firebase'siz test edilebilir durumda)
-2. **Duplicate ülke adı kontrolü** — CreateUlke'de aynı isim kontrolü
-3. **Firestore güvenlik kuralları** — `haritaEslesme` / `srbHaritaEslesme`
-   koleksiyonlarının kurallarını doğrula
-4. **`guncelle.py` / `svg_duzenle.py`** — yerel yardımcı scriptler,
-   repoda duruyorlar; kullanılmıyorsa silinebilir
-5. **TypeScript migration** — uzun vadeli
+1. **Güvenlik kurallarını yayınla** — Firebase Console → Firestore → Rules →
+   `firestore.rules` dosyasındaki içeriği yapıştır → Publish
+2. **Siteyi elle test et** (deploy sonrası):
+   - Ana sayfa: accordion + arama + TR/SRB haritaları
+   - Admin: ilçe ekle/düzenle/sil (içerik fotoğraflarıyla)
+   - Harita admin: puan kaydet (ilçeli + ilçesiz)
+   - İlçe sil → haritadaki karşılığı da temizlenmiş olmalı
 
-## Test Edilecekler (deploy sonrası manuel)
+## Uzun vadeli (opsiyonel)
 
-- [ ] Ana sayfa: accordion + arama + TR/SRB haritaları
-- [ ] İlçe ekle/düzenle/sil (içerik fotoğraflarıyla)
-- [ ] Harita admin: puan kaydet (ilçeli + ilçesiz)
-- [ ] İlçe sil → haritada o bölge boşalırsa eşleşme de silinmiş olmalı
+- TypeScript migration
+- CI'da `npm test` (GitHub Actions)
