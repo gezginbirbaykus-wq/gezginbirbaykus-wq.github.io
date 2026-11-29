@@ -5,3 +5,5 @@
 guncelle_err.txt
 guncelle_log.txt
 node_modules/
+
+package-lock.json

@@ -18,7 +18,10 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="./index.html" class="logo-area">
-        <img src="./assets/logo.png" alt="Gezginbirbaykus Logo" loading="eager" onerror="this.style.display='none'" />
+        <picture>
+          <source srcset="./assets/logo.webp" type="image/webp" />
+          <img src="./assets/logo.png" alt="Gezginbirbaykus Logo" loading="eager" onerror="this.style.display='none'" />
+        </picture>
         <span class="logo-text">Gezginbirbaykus</span>
       </a>
       <div class="header-right">
@@ -31,8 +34,14 @@
   <div class="admin-login" id="login-ekran">
     <div class="login-box">
       <div class="login-logo-wrap">
-        <img src="./assets/logo.png"  alt="Gezginbirbaykus" loading="eager" class="login-logo-light" onerror="this.style.display='none'" />
-        <img src="./assets/Logo2.png" alt="Gezginbirbaykus" loading="eager" class="login-logo-dark"  onerror="this.style.display='none'" />
+        <picture>
+          <source srcset="./assets/logo.webp" type="image/webp" />
+          <img src="./assets/logo.png"  alt="Gezginbirbaykus" loading="eager" class="login-logo-light" onerror="this.style.display='none'" />
+        </picture>
+        <picture>
+          <source srcset="./assets/Logo2.webp" type="image/webp" />
+          <img src="./assets/Logo2.png" alt="Gezginbirbaykus" loading="eager" class="login-logo-dark"  onerror="this.style.display='none'" />
+        </picture>
       </div>
       <h2>Admin Girişi</h2>
       <div id="login-alert"></div>
