@@ -4,3 +4,4 @@
 *.bak
 guncelle_err.txt
 guncelle_log.txt
+node_modules/
