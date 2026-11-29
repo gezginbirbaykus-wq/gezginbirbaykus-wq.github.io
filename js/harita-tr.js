@@ -298,6 +298,13 @@ export async function haritaTrYukle() {
     ilSinirKatman.bringToFront();
     harita.on('zoomend moveend', () => ilSinirKatman.bringToFront());
 
+    // Harita div display:none'dan geldiği için boyutu yeniden hesapla
+    // ve Türkiye sınırlarına tam sığdır
+    setTimeout(() => {
+      harita.invalidateSize();
+      harita.fitBounds([[35.8, 25.6], [42.1, 44.8]], { padding: [10, 10] });
+    }, 100);
+
   } catch (err) {
     console.error('Türkiye harita hatası:', err);
     if (yukleEl) {

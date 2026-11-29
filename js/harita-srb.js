@@ -154,11 +154,10 @@ export async function haritaSrbYukle() {
 
     okrugKatman.bringToFront();
     srbHarita.on('zoomend moveend', () => okrugKatman.bringToFront());
-    srbHarita.invalidateSize();
     setTimeout(() => {
       srbHarita.invalidateSize();
-      srbHarita.setView([44.0, 21.0], 6.5);
-    }, 400);
+      srbHarita.fitBounds([[41.8, 18.8], [46.2, 23.0]], { padding: [10, 10] });
+    }, 100);
 
   } catch (err) {
     console.error('Sırbistan harita hatası:', err);

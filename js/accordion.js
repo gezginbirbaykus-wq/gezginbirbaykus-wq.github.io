@@ -249,8 +249,14 @@ async function yukle() {
             import('./harita-srb.js').then(m => m.haritaSrbYukle());
           }
         } else {
-          if (isTurkiye  && window._trHarita)  window._trHarita.invalidateSize();
-          if (isSirbistan && window._srbHarita) window._srbHarita.invalidateSize();
+          if (isTurkiye && window._trHarita) {
+            window._trHarita.invalidateSize();
+            window._trHarita.fitBounds([[35.8, 25.6], [42.1, 44.8]], { padding: [10, 10] });
+          }
+          if (isSirbistan && window._srbHarita) {
+            window._srbHarita.invalidateSize();
+            window._srbHarita.fitBounds([[41.8, 18.8], [46.2, 23.0]], { padding: [10, 10] });
+          }
         }
       };
 
