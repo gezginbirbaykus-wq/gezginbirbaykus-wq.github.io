@@ -44,22 +44,49 @@ const firebaseConfig = {
 
 ## Adım 5: Firestore Güvenlik Kuralları
 
-Firebase Console → Firestore → Rules sekmesi:
+Firebase Console → Firestore → Rules sekmesi → aşağıdakini yapıştır → Publish:
 
 ```
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Herkes okuyabilir
-    match /{document=**} {
-      allow read: true;
+
+    match /ulkeler/{docId} {
+      allow read:  if true;
       allow write: if request.auth != null;
+    }
+
+    match /iller/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /ilceler/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /haritaEslesme/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /srbHaritaEslesme/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    // Tanımsız koleksiyonlara erişimi kapat
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
 ```
 
-Bunu yapıştır → Publish
+> Kurallar `firestore.rules` dosyasında da saklanıyor. İleride değiştirirsen
+> hem dosyayı hem Console'u güncellemeyi unutma.
 
 ## Adım 6: Siteyi GitHub'a Yükle (Ücretsiz Hosting)
 

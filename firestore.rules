@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Gezginbirbaykus — Firestore Güvenlik Kuralları
+//
+// Okuma: Herkes (ziyaretçiler site içeriğini görebilir)
+// Yazma: Yalnızca Firebase Auth ile giriş yapmış kullanıcı
+//        (pratik olarak tek admin hesabısın)
+//
+// Bu dosyayı değiştirirsen Firebase Console → Firestore → Rules
+// sekmesine yapıştırıp "Publish" butonuna bas.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── İçerik koleksiyonları (herkese okunabilir, sadece auth'a yazılabilir)
+
+    match /ulkeler/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /iller/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /ilceler/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /haritaEslesme/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    match /srbHaritaEslesme/{docId} {
+      allow read:  if true;
+      allow write: if request.auth != null;
+    }
+
+    // ── Tanımsız koleksiyonlara erişimi kapat (güvenlik için)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
