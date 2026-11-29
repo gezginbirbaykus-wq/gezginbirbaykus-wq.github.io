@@ -92,12 +92,13 @@ img { max-width: 100%; display: block; }
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  gap: 10px;
   text-decoration: none;
 }
 
 .logo-area img {
-  height: 48px;
-  width: 48px;
+  height: 52px;
+  width: 52px;
   object-fit: contain;
   display: block;
 }
@@ -105,6 +106,13 @@ img { max-width: 100%; display: block; }
 [data-theme="dark"] .logo-area img {
   mix-blend-mode: normal;
   filter: brightness(0) invert(1);
+}
+
+.logo-text {
+  font-family: 'Sanchez', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--brown);
 }
 
 .header-right {
@@ -1072,6 +1080,7 @@ img { max-width: 100%; display: block; }
 @media (max-width: 768px) {
   .header-inner { padding: 0 12px; }
   .logo-area img { height: 40px; width: 40px; }
+  .logo-text { font-size: 0.95rem; }
   .header-inner { padding: 0 16px; height: 56px; }
   .hero h1 { font-size: 1.3rem; white-space: normal; }
   .main-content { padding: 36px 16px 80px; }
@@ -1622,7 +1631,18 @@ img { max-width: 100%; display: block; }
 .leaflet-control-attribution { display: none !important; }
 
 /* ===== LEAFLET ZOOM KONTROL ===== */
-/* z-index 100'ün altında kalmalı (sticky header = 100) */
+/* Leaflet pane'leri ve kontrolleri sticky header (z-index:100) altında kalmalı */
+.leaflet-pane,
+.leaflet-map-pane,
+.leaflet-tile-pane,
+.leaflet-overlay-pane,
+.leaflet-shadow-pane,
+.leaflet-marker-pane,
+.leaflet-tooltip-pane,
+.leaflet-popup-pane {
+  z-index: auto;
+}
+
 .leaflet-top,
 .leaflet-bottom {
   z-index: 90 !important;

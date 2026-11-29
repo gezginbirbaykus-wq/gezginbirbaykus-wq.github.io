@@ -156,7 +156,7 @@ async function yukle() {
             <div id="h-yukle" style="display:flex;align-items:center;justify-content:center;height:460px;gap:12px;color:var(--brown-60);">
               <div class="spinner"></div><p>Harita yükleniyor...</p>
             </div>
-            <div id="h-leaflet" style="display:none;height:460px;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);"></div>
+            <div id="h-leaflet" style="display:none;height:460px;position:relative;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);"></div>
           </div>`;
       } else if (isSirbistan) {
         haritaHTML = `
@@ -177,7 +177,7 @@ async function yukle() {
             <div id="srb-yukle" style="display:flex;align-items:center;justify-content:center;height:400px;gap:12px;color:var(--brown-60);">
               <div class="spinner"></div><p>Harita yükleniyor...</p>
             </div>
-            <div id="srb-leaflet" style="display:none;height:400px;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);"></div>
+            <div id="srb-leaflet" style="display:none;height:400px;position:relative;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);"></div>
           </div>`;
       }
 
