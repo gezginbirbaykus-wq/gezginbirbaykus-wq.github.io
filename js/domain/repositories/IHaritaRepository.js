@@ -13,6 +13,15 @@ export class IHaritaRepository {
   }
 
   /**
+   * Belirtilen ilçeye bağlı tüm eşleşme kayıtlarını siler (orphan temizliği).
+   * @param {string} ilceId
+   * @returns {Promise<number>} Silinen kayıt sayısı
+   */
+  async removeByIlceId(ilceId) {
+    throw new Error('Method not implemented');
+  }
+
+  /**
    * @param {string|null} docId - Mevcut doc ID (güncelleme için)
    * @param {HaritaEslesme} eslesme
    * @returns {Promise<string>} Document ID

@@ -94,7 +94,10 @@ class DIContainer {
       this._repositories.ilce,
       this._repositories.il
     );
-    this._useCases.deleteIlce = new DeleteIlce(this._repositories.ilce);
+    this._useCases.deleteIlce = new DeleteIlce(
+      this._repositories.ilce,
+      this._repositories.harita
+    );
 
     // Harita Use Cases
     this._useCases.getHaritaEslesme = new GetHaritaEslesme(this._repositories.harita);

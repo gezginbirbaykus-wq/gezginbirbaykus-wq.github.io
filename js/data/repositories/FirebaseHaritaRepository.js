@@ -11,6 +11,10 @@ import {
   getDocs,
   addDoc,
   updateDoc,
+  deleteDoc,
+  query,
+  where,
+  writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 export class FirebaseHaritaRepository extends IHaritaRepository {
@@ -41,5 +45,20 @@ export class FirebaseHaritaRepository extends IHaritaRepository {
       const docRef = await addDoc(collection(this.db, collectionName), data);
       return docRef.id;
     }
+  }
+
+  async removeByIlceId(ilceId) {
+    const colNames = ['haritaEslesme', 'srbHaritaEslesme'];
+    let toplam = 0;
+    for (const col of colNames) {
+      const q   = query(collection(this.db, col), where('ilceId', '==', ilceId));
+      const snp = await getDocs(q);
+      if (snp.empty) continue;
+      const batch = writeBatch(this.db);
+      snp.docs.forEach(d => batch.delete(doc(this.db, col, d.id)));
+      await batch.commit();
+      toplam += snp.size;
+    }
+    return toplam;
   }
 }
