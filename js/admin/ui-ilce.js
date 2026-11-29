@@ -1,0 +1,351 @@
+/**
+ * admin/ui-ilce.js — İlçe formu ve liste UI
+ * Clean Architecture: direkt Container kullanır
+ */
+import { getContainer } from '../infrastructure/DIContainer.js';
+import { uploadAlaniBagla, fotoKaldir, icerikFotoYukle, kirpmaAc } from './upload.js';
+import { editorDoldur, editorSifirla } from './editor.js';
+import { goster } from './utils.js';
+
+const container = getContainer();
+
+let _ilceler        = [];
+let _icerikFotolar  = [];
+
+// ── Dışa açık API ─────────────────────────────────────────────────────────
+
+export async function ilceleriYukle(filtreIlId = '') {
+  const entities = filtreIlId
+    ? await container.ilce.getByIlId().execute(filtreIlId)
+    : await container.ilce.getAll().execute();
+
+  _ilceler = entities.map(e => ({
+    id:             e.id,
+    ad:             e.ad,
+    ilId:           e.ilId,
+    fotograf:       e.fotograf,
+    kapakFotograf:  e.kapakFotograf,
+    puan:           e.puan,
+    durum:          e.durum,
+    aciklama:       e.aciklama,
+    icerikFotolar:  e.icerikFotolar,
+    haritaEmbed:    e.haritaEmbed,
+    instagram:      e.instagram,
+  }));
+  _ilceler.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  _renderListe();
+}
+
+export function getIlceler() {
+  return _ilceler;
+}
+
+export function ilceFormBagla(getIller, getUlkeler, onKayit) {
+  _uploadBagla();
+  _icerikFotoBagla();
+  _formOlaylariBagla(getIller, getUlkeler, onKayit);
+}
+
+/** İlçe formundaki ülke + il + filtre selectlerini doldur. */
+export function ilceSelectleriniDoldur(ulkeler, iller) {
+  const ulkeEl = document.getElementById('ilce-ulke');
+  if (ulkeEl) {
+    ulkeEl.innerHTML =
+      '<option value="">— Ülke Seç —</option>' +
+      ulkeler.map(u => `<option value="${u.id}">${u.ad}</option>`).join('');
+  }
+  const filtreEl = document.getElementById('ilce-filtre-il');
+  if (filtreEl) {
+    filtreEl.innerHTML =
+      '<option value="">— Tümünü Göster —</option>' +
+      iller.map(i => `<option value="${i.id}">${i.ad}</option>`).join('');
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+
+function _renderListe(iller = []) {
+  const liste = document.getElementById('ilce-listesi');
+  if (!_ilceler.length) {
+    liste.innerHTML = '<p style="color:#6E6E63;font-size:0.9rem;">Henüz ilçe eklenmemiş.</p>';
+    return;
+  }
+  liste.innerHTML = _ilceler.map(ilce => {
+    const il = iller.find(i => i.id === ilce.ilId);
+    return `
+      <div class="list-item">
+        <div class="list-item-info">
+          <h4>${ilce.ad}</h4>
+          <p>${il ? il.ad : ''} — ${(ilce.aciklama || '').replace(/<[^>]*>/g, '').substring(0, 60)}...</p>
+        </div>
+        <div class="list-item-actions">
+          <button class="btn btn-secondary btn-sm" data-id="${ilce.id}" data-action="duzenle">Düzenle</button>
+          <button class="btn btn-danger btn-sm"    data-id="${ilce.id}" data-action="sil">Sil</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  liste.querySelectorAll('button[data-action="duzenle"]').forEach(btn =>
+    btn.addEventListener('click', () => _duzenle(btn.dataset.id)));
+  liste.querySelectorAll('button[data-action="sil"]').forEach(btn =>
+    btn.addEventListener('click', () => _sil(btn.dataset.id)));
+}
+
+export function ilceListesiniGuncelle(iller) {
+  _renderListe(iller);
+}
+
+// ── Form işlemleri ────────────────────────────────────────────────────────
+
+function _uploadBagla() {
+  uploadAlaniBagla(
+    'story-fotograf-dosya', 'story-fotograf-img', 'story-fotograf-preview',
+    'story-upload-area', 'ilce-fotograf', 1,
+  );
+  uploadAlaniBagla(
+    'kapak-fotograf-dosya', 'kapak-fotograf-img', 'kapak-fotograf-preview',
+    'kapak-upload-area', 'ilce-kapak-fotograf', 16 / 9,
+  );
+}
+
+function _icerikFotoBagla() {
+  const input = document.getElementById('icerik-fotograf-dosya');
+  const btn   = document.getElementById('icerik-ekle-btn');
+  if (!input || !btn) return;
+
+  input.addEventListener('change', async () => {
+    const dosyalar = Array.from(input.files);
+    if (!dosyalar.length) return;
+    btn.disabled = true; btn.textContent = 'Yükleniyor...';
+    await icerikFotoYukle(dosyalar, _icerikFotolar, urls => {
+      _icerikFotolar = urls;
+      _renderIcerikFotolar();
+    });
+    input.value = '';
+    btn.disabled = false; btn.textContent = '+ Fotoğraf Ekle';
+  });
+}
+
+function _formOlaylariBagla(getIller, getUlkeler, onKayit) {
+  // Ülke seçince illeri filtrele
+  document.getElementById('ilce-ulke').addEventListener('change', e => {
+    _ilSelectDoldur(e.target.value, getIller());
+  });
+
+  // İl filtresi
+  document.getElementById('ilce-filtre-il').addEventListener('change', e => {
+    ilceleriYukle(e.target.value);
+  });
+
+  // Form submit
+  document.getElementById('ilce-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn    = document.getElementById('ilce-kaydet-btn');
+    const editId = document.getElementById('ilce-edit-id').value;
+    const eski   = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+
+    try {
+      const durumRadio = document.querySelector('input[name="ilce-durum"]:checked');
+      const data = {
+        ilId:           document.getElementById('ilce-il').value,
+        ad:             document.getElementById('ilce-ad').value.trim(),
+        durum:          durumRadio ? durumRadio.value : 'gezilmedi',
+        aciklama:       document.getElementById('ilce-aciklama').value.trim(),
+        fotograf:       document.getElementById('ilce-fotograf').value,
+        kapakFotograf:  document.getElementById('ilce-kapak-fotograf').value,
+        icerikFotolar:  [..._icerikFotolar],
+        haritaEmbed:    document.getElementById('ilce-harita').value.trim(),
+        instagram:      document.getElementById('ilce-instagram').value.trim(),
+      };
+
+      if (editId) {
+        await container.ilce.update().execute(editId, data);
+        goster('ilce-alert', 'İlçe güncellendi!');
+      } else {
+        await container.ilce.create().execute(data);
+        goster('ilce-alert', 'İlçe başarıyla eklendi!');
+      }
+
+      _formuSifirla();
+      await ilceleriYukle();
+      _renderListe(getIller());
+      if (onKayit) onKayit();
+    } catch (err) {
+      goster('ilce-alert', 'Hata: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = eski;
+    }
+  });
+
+  document.getElementById('ilce-iptal-btn').addEventListener('click', _formuSifirla);
+}
+
+function _duzenle(id) {
+  const ilce = _ilceler.find(i => i.id === id);
+  if (!ilce) return;
+
+  // Tab'ı ilçeye geç
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-tab="ilce"]')?.classList.add('active');
+  document.getElementById('tab-ilce')?.classList.add('active');
+
+  document.getElementById('ilce-edit-id').value   = id;
+  document.getElementById('ilce-ad').value        = ilce.ad || '';
+  document.getElementById('ilce-harita').value    = ilce.haritaEmbed || '';
+  document.getElementById('ilce-instagram').value = ilce.instagram || '';
+
+  const durumEl = document.querySelector(`input[name="ilce-durum"][value="${ilce.durum || 'gezilmedi'}"]`);
+  if (durumEl) durumEl.checked = true;
+
+  editorDoldur(ilce.aciklama);
+
+  _icerikFotolar = ilce.icerikFotolar ? [...ilce.icerikFotolar] : [];
+  _renderIcerikFotolar();
+
+  _previewGuncelle('story-fotograf', 'story-upload-area', 'ilce-fotograf',       ilce.fotograf);
+  _previewGuncelle('kapak-fotograf', 'kapak-upload-area', 'ilce-kapak-fotograf', ilce.kapakFotograf);
+
+  // Ülke seçimi → il filtreleme
+  const ulkeEl = document.getElementById('ilce-ulke');
+  if (ulkeEl) ulkeEl.value = '';
+
+  const ilceIlId = ilce.ilId;
+  document.getElementById('_ilce-duzenle-il-id').value = ilceIlId || '';
+
+  document.getElementById('ilce-kaydet-btn').textContent  = 'Değişiklikleri Kaydet';
+  document.getElementById('ilce-iptal-btn').style.display = '';
+  document.getElementById('ilce-form').scrollIntoView({ behavior: 'smooth' });
+}
+
+/** Dışarıdan (admin.js) çağrılır: ülke + il seçimini doldurur. */
+export function ilceDuzenleIlSelectDoldur(ulkeId, ilId, iller) {
+  const ulkeEl = document.getElementById('ilce-ulke');
+  if (ulkeEl) ulkeEl.value = ulkeId || '';
+  _ilSelectDoldur(ulkeId, iller, ilId);
+}
+
+async function _sil(id) {
+  if (!confirm('Bu ilçeyi silmek istediğine emin misin?')) return;
+  try {
+    await container.ilce.delete().execute(id);
+    await ilceleriYukle();
+    goster('ilce-alert', 'İlçe silindi.');
+  } catch (err) {
+    goster('ilce-alert', 'Hata: ' + err.message, 'error');
+  }
+}
+
+function _formuSifirla() {
+  document.getElementById('ilce-form').reset();
+  document.getElementById('ilce-edit-id').value          = '';
+  document.getElementById('ilce-kaydet-btn').textContent  = 'İlçe Ekle';
+  document.getElementById('ilce-iptal-btn').style.display = 'none';
+  editorSifirla();
+  _icerikFotolar = [];
+  _renderIcerikFotolar();
+  fotoKaldir('story-fotograf-dosya', 'story-fotograf-img', 'story-fotograf-preview', 'story-upload-area', 'ilce-fotograf');
+  fotoKaldir('kapak-fotograf-dosya', 'kapak-fotograf-img', 'kapak-fotograf-preview', 'kapak-upload-area', 'ilce-kapak-fotograf');
+}
+
+function _ilSelectDoldur(ulkeId, iller, seciliIlId = '') {
+  const ilEl = document.getElementById('ilce-il');
+  if (!ilEl) return;
+  const filtre = iller.filter(i => i.ulkeId === ulkeId);
+  ilEl.innerHTML =
+    '<option value="">— İl Seç —</option>' +
+    filtre.map(i => `<option value="${i.id}" ${i.id === seciliIlId ? 'selected' : ''}>${i.ad}</option>`).join('');
+}
+
+function _previewGuncelle(prefix, areaId, hiddenId, url) {
+  const img     = document.getElementById(`${prefix}-img`);
+  const preview = document.getElementById(`${prefix}-preview`);
+  const hidden  = document.getElementById(hiddenId);
+  const ph      = document.getElementById(areaId)?.querySelector('.upload-placeholder');
+  if (url) {
+    if (img)     img.src = url;
+    if (hidden)  hidden.value = url;
+    if (preview) preview.style.display = '';
+    if (ph)      ph.style.display = 'none';
+  } else {
+    if (preview) preview.style.display = 'none';
+    if (ph)      ph.style.display = '';
+  }
+}
+
+// ── İçerik fotoğrafları ───────────────────────────────────────────────────
+
+function _renderIcerikFotolar() {
+  const liste  = document.getElementById('icerik-foto-listesi');
+  const hidden = document.getElementById('ilce-icerik-fotolar');
+  if (hidden) hidden.value = JSON.stringify(_icerikFotolar);
+
+  if (!_icerikFotolar.length) {
+    liste.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);padding:4px 0;">Henüz fotoğraf eklenmedi.</p>';
+    return;
+  }
+
+  liste.innerHTML = _icerikFotolar.map((url, i) => `
+    <div class="icerik-foto-item" draggable="true" data-idx="${i}">
+      <img src="${url}" alt="foto ${i + 1}" />
+      <div class="icerik-foto-info">
+        <span class="icerik-foto-etiket" title="Kopyala" data-kopya="${i}" style="cursor:copy;">[foto:${i + 1}]</span>
+        <span style="font-size:0.72rem;color:var(--text-muted);">tıkla → kopyala</span>
+      </div>
+      <div class="icerik-foto-actions">
+        <button type="button" class="icerik-btn" data-tasi="${i}" data-yon="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="icerik-btn" data-tasi="${i}" data-yon="1"  ${i === _icerikFotolar.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="icerik-btn" data-kirp="${i}">✂️</button>
+        <button type="button" class="icerik-btn icerik-btn-sil" data-sil="${i}">✕</button>
+      </div>
+    </div>`).join('');
+
+  liste.querySelectorAll('[data-kopya]').forEach(el =>
+    el.addEventListener('click', () => navigator.clipboard.writeText(`[foto:${parseInt(el.dataset.kopya) + 1}]`)));
+
+  liste.querySelectorAll('[data-tasi]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.tasi);
+      const j = i + parseInt(btn.dataset.yon);
+      if (j >= 0 && j < _icerikFotolar.length) {
+        [_icerikFotolar[i], _icerikFotolar[j]] = [_icerikFotolar[j], _icerikFotolar[i]];
+        _renderIcerikFotolar();
+      }
+    }));
+
+  liste.querySelectorAll('[data-kirp]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.kirp);
+      kirpmaAc(_icerikFotolar[i], null, url => {
+        _icerikFotolar[i] = url;
+        _renderIcerikFotolar();
+      });
+    }));
+
+  liste.querySelectorAll('[data-sil]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      _icerikFotolar.splice(parseInt(btn.dataset.sil), 1);
+      _renderIcerikFotolar();
+    }));
+
+  _dragDropBagla(liste);
+}
+
+function _dragDropBagla(liste) {
+  let dragIdx = null;
+  liste.querySelectorAll('.icerik-foto-item').forEach((item, i) => {
+    item.addEventListener('dragstart', () => { dragIdx = i; item.style.opacity = '0.5'; });
+    item.addEventListener('dragend',   () => { item.style.opacity = '1'; dragIdx = null; });
+    item.addEventListener('dragover',  e => { e.preventDefault(); item.style.background = 'var(--brown-10)'; });
+    item.addEventListener('dragleave', () => { item.style.background = ''; });
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      item.style.background = '';
+      if (dragIdx === null || dragIdx === i) return;
+      const [tasinan] = _icerikFotolar.splice(dragIdx, 1);
+      _icerikFotolar.splice(i, 0, tasinan);
+      _renderIcerikFotolar();
+    });
+  });
+}

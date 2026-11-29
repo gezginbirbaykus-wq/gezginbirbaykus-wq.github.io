@@ -1,0 +1,164 @@
+/**
+ * pages/ilce.js — ilce.html sayfa mantığı
+ * 
+ * REFACTORED: Clean Architecture - Container kullanıyor
+ */
+import { getContainer } from '../infrastructure/DIContainer.js';
+import { initTheme } from '../theme.js';
+
+initTheme();
+
+const container = getContainer();
+const params  = new URLSearchParams(window.location.search);
+const ilceId  = params.get('id');
+
+async function yukle() {
+  if (!ilceId) { window.location.href = './index.html'; return; }
+
+  // Use Case ile ilçe getir
+  const ilceEntity = await container.ilce.getById().execute(ilceId);
+  if (!ilceEntity) { window.location.href = './index.html'; return; }
+
+  // Entity'yi plain object'e çevir
+  const ilce = {
+    id: ilceEntity.id,
+    ad: ilceEntity.ad,
+    ilId: ilceEntity.ilId,
+    fotograf: ilceEntity.fotograf,
+    kapakFotograf: ilceEntity.kapakFotograf,
+    aciklama: ilceEntity.aciklama,
+    icerikFotolar: ilceEntity.icerikFotolar || [],
+    haritaEmbed: ilceEntity.haritaEmbed,
+    instagram: ilceEntity.instagram
+  };
+
+  const icerikFotolar = ilce.icerikFotolar || [];
+
+  document.title = `${ilce.ad} Gezilecek Yerler — Gezginbirbaykus`;
+  document.getElementById('bc-ilce').textContent = ilce.ad;
+
+  // Meta description
+  let metaDesc = document.querySelector('meta[name="description"]');
+  if (!metaDesc) {
+    metaDesc = document.createElement('meta');
+    metaDesc.name = 'description';
+    document.head.appendChild(metaDesc);
+  }
+  const aciklamaKisa = (ilce.aciklama || '').replace(/<[^>]*>/g, '').substring(0, 155);
+  metaDesc.content = aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi ve tanıtımı.`;
+
+  // Hero
+  if (ilce.kapakFotograf) {
+    document.getElementById('ilce-kapak-foto').src   = ilce.kapakFotograf;
+    document.getElementById('ilce-kapak-foto').alt   = ilce.ad;
+    document.getElementById('ilce-ad').textContent   = ilce.ad;
+    document.getElementById('ilce-kapak').style.display        = '';
+    document.getElementById('ilce-hero-no-foto').style.display = 'none';
+  } else {
+    document.getElementById('ilce-ad-yedek').textContent          = ilce.ad;
+    document.getElementById('ilce-kapak').style.display           = 'none';
+    document.getElementById('ilce-hero-no-foto').style.display    = '';
+  }
+  document.getElementById('ilce-hero').style.display   = '';
+  document.getElementById('ilce-icerik').style.display = '';
+  document.getElementById('yukleniyor').style.display  = 'none';
+
+  // Tanıtım yazısı — HTML içerik + [foto:N] desteği
+  const aciklamaEl = document.getElementById('ilce-aciklama');
+  aciklamaEl.innerHTML = '';
+  const parcalar = (ilce.aciklama || '').split(/(\[foto:\d+\])/g);
+  parcalar.forEach(parca => {
+    const fotoMatch = parca.match(/^\[foto:(\d+)\]$/);
+    if (fotoMatch) {
+      const idx = parseInt(fotoMatch[1]) - 1;
+      if (icerikFotolar[idx]) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'icerik-foto-wrapper';
+        const img = document.createElement('img');
+        img.src       = icerikFotolar[idx];
+        img.alt       = `Fotoğraf ${idx + 1}`;
+        img.className = 'icerik-foto';
+        img.loading   = 'lazy';
+        wrapper.appendChild(img);
+        aciklamaEl.appendChild(wrapper);
+      }
+    } else if (parca) {
+      const div = document.createElement('div');
+      div.className = 'ilce-description';
+      div.innerHTML = parca;
+      aciklamaEl.appendChild(div);
+    }
+  });
+
+  // Breadcrumb + başlık zenginleştirme — İl (Use Case ile)
+  if (ilce.ilId) {
+    const ilEntity = await container.il.getById().execute(ilce.ilId);
+    if (ilEntity) {
+      const il = {
+        id: ilEntity.id,
+        ad: ilEntity.ad,
+        ulkeId: ilEntity.ulkeId
+      };
+      
+      const ilLink = document.getElementById('bc-il-link');
+      ilLink.textContent = il.ad;
+      ilLink.href        = `./il.html?id=${ilce.ilId}`;
+      document.getElementById('ilce-il-adi').textContent      = il.ad;
+      document.getElementById('ilce-il-adi-yedek').textContent = il.ad;
+      document.title = `${ilce.ad} Gezilecek Yerler | ${il.ad} | Gezginbirbaykus`;
+
+      // Ülke breadcrumb (Use Case ile)
+      if (il.ulkeId) {
+        const ulkeEntity = await container.ulke.getById().execute(il.ulkeId);
+        if (ulkeEntity) {
+          const ulke = {
+            id: ulkeEntity.id,
+            ad: ulkeEntity.ad
+          };
+          
+          const ulkeLink = document.getElementById('bc-ulke-link');
+          ulkeLink.textContent = ulke.ad;
+          ulkeLink.href        = `./ulke.html?id=${il.ulkeId}`;
+          document.title = `${ilce.ad} Gezilecek Yerler | ${il.ad}, ${ulke.ad} | Gezginbirbaykus`;
+
+          // OG meta etiketleri
+          let ogTitle = document.querySelector('meta[property="og:title"]');
+          if (!ogTitle) {
+            ogTitle = document.createElement('meta');
+            ogTitle.setAttribute('property', 'og:title');
+            document.head.appendChild(ogTitle);
+          }
+          ogTitle.content = `${ilce.ad} Gezilecek Yerler | ${il.ad}`;
+
+          let ogDesc = document.querySelector('meta[property="og:description"]');
+          if (!ogDesc) {
+            ogDesc = document.createElement('meta');
+            ogDesc.setAttribute('property', 'og:description');
+            document.head.appendChild(ogDesc);
+          }
+          ogDesc.content = aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi.`;
+        }
+      }
+    }
+  }
+
+  // Harita embed
+  if (ilce.haritaEmbed) {
+    const haritaBolum  = document.getElementById('harita-bolum');
+    const haritaWrapper = document.getElementById('harita-wrapper');
+    haritaWrapper.innerHTML = `<iframe src="${ilce.haritaEmbed}" allowfullscreen loading="lazy"></iframe>`;
+    haritaBolum.style.display = '';
+  }
+
+  // Instagram
+  if (ilce.instagram) {
+    const igBolum = document.getElementById('instagram-bolum');
+    const igBtn   = document.getElementById('instagram-btn');
+    igBtn.href    = ilce.instagram.startsWith('http')
+      ? ilce.instagram
+      : `https://instagram.com/${ilce.instagram.replace('@', '')}`;
+    igBolum.style.display = '';
+  }
+}
+
+yukle();

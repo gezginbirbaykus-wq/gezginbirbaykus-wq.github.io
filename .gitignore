@@ -1,2 +1,6 @@
 # Local Netlify folder
 .netlify
+
+*.bak
+guncelle_err.txt
+guncelle_log.txt

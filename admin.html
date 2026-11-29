@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦉</text></svg>" />
 </head>
 <body>
 
@@ -27,8 +28,8 @@
   <div class="admin-login" id="login-ekran">
     <div class="login-box">
       <div class="login-logo-wrap">
-        <img src="./assets/logo.png" alt="Gezginbirbaykus" class="login-logo-light" onerror="this.style.display='none'" />
-        <img src="./assets/Logo2.png" alt="Gezginbirbaykus" class="login-logo-dark" onerror="this.style.display='none'" />
+        <img src="./assets/logo.png"  alt="Gezginbirbaykus" class="login-logo-light" onerror="this.style.display='none'" />
+        <img src="./assets/Logo2.png" alt="Gezginbirbaykus" class="login-logo-dark"  onerror="this.style.display='none'" />
       </div>
       <h2>Admin Girişi</h2>
       <div id="login-alert"></div>
@@ -48,16 +49,15 @@
 
   <!-- ADMİN PANELİ -->
   <div class="admin-panel" id="admin-panel" style="display:none;">
-
     <div class="admin-body">
 
       <!-- TABS -->
       <div class="admin-tabs-bar">
         <div class="admin-tabs">
           <button class="admin-tab active" data-tab="ulke">Ülkeler</button>
-          <button class="admin-tab" data-tab="il">İller</button>
-          <button class="admin-tab" data-tab="ilce">İlçeler</button>
-          <button class="admin-tab" data-tab="harita">🗺️ Haritalar</button>
+          <button class="admin-tab"        data-tab="il">İller</button>
+          <button class="admin-tab"        data-tab="ilce">İlçeler</button>
+          <button class="admin-tab"        data-tab="harita">🗺️ Haritalar</button>
         </div>
         <button id="cikis-btn" class="btn btn-secondary btn-sm">Çıkış Yap</button>
       </div>
@@ -73,6 +73,8 @@
               <label>Ülke Adı *</label>
               <input type="text" id="ulke-ad" required placeholder="Türkiye" />
             </div>
+
+            <!-- Story Fotosu -->
             <div class="form-group">
               <div class="foto-alan-baslik">
                 <span class="foto-alan-ikon">⭕</span>
@@ -87,13 +89,14 @@
                 <div class="upload-preview story-preview" id="ulke-story-preview" style="display:none;">
                   <img id="ulke-story-img" src="" alt="" />
                   <div class="upload-preview-actions">
-                    <button type="button" class="upload-edit-btn" onclick="kirpmaAc('ulke-story')">✂️ Düzenle</button>
-                    <button type="button" class="upload-remove" onclick="genericFotoKaldir('ulke-story')">✕</button>
+                    <button type="button" class="upload-edit-btn" data-kirp="ulke-story">✂️ Düzenle</button>
+                    <button type="button" class="upload-remove"   data-kaldir-prefix="ulke-story" data-kaldir-hidden="ulke-fotograf">✕</button>
                   </div>
                 </div>
               </div>
               <input type="hidden" id="ulke-fotograf" />
             </div>
+
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary" style="width:auto;" id="ulke-kaydet-btn">Ülke Ekle</button>
               <button type="button" class="btn btn-secondary" id="ulke-iptal-btn" style="display:none;">İptal</button>
@@ -107,7 +110,7 @@
             <div class="loading"><div class="spinner"></div><p>Yükleniyor...</p></div>
           </div>
         </div>
-      </div>
+      </div><!-- /tab-ulke -->
 
       <!-- ===== İLLER TAB ===== -->
       <div class="tab-panel" id="tab-il">
@@ -130,6 +133,8 @@
               <label>Plaka / Bölge Kodu <small style="font-weight:400;text-transform:none;">(TR için 10, diğerleri serbest)</small></label>
               <input type="text" id="il-plaka" placeholder="10 veya BG-01 vb." />
             </div>
+
+            <!-- Story Fotosu -->
             <div class="form-group">
               <div class="foto-alan-baslik">
                 <span class="foto-alan-ikon">⭕</span>
@@ -144,13 +149,14 @@
                 <div class="upload-preview story-preview" id="il-story-preview" style="display:none;">
                   <img id="il-story-img" src="" alt="" />
                   <div class="upload-preview-actions">
-                    <button type="button" class="upload-edit-btn" onclick="kirpmaAc('il-story')">✂️ Düzenle</button>
-                    <button type="button" class="upload-remove" onclick="genericFotoKaldir('il-story')">✕</button>
+                    <button type="button" class="upload-edit-btn" data-kirp="il-story">✂️ Düzenle</button>
+                    <button type="button" class="upload-remove"   data-kaldir-prefix="il-story" data-kaldir-hidden="il-fotograf">✕</button>
                   </div>
                 </div>
               </div>
               <input type="hidden" id="il-fotograf" />
             </div>
+
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary" style="width:auto;" id="il-kaydet-btn">İl Ekle</button>
               <button type="button" class="btn btn-secondary" id="il-iptal-btn" style="display:none;">İptal</button>
@@ -164,10 +170,13 @@
             <div class="loading"><div class="spinner"></div><p>Yükleniyor...</p></div>
           </div>
         </div>
-      </div>
+      </div><!-- /tab-il -->
 
       <!-- ===== İLÇELER TAB ===== -->
       <div class="tab-panel" id="tab-ilce">
+        <!-- Düzenle köprüsü için gizli input (admin.js MutationObserver ile dinler) -->
+        <input type="hidden" id="_ilce-duzenle-il-id" />
+
         <div class="admin-card">
           <h3>Yeni İlçe Ekle / Düzenle</h3>
           <div id="ilce-alert"></div>
@@ -189,6 +198,8 @@
               <label>İlçe Adı *</label>
               <input type="text" id="ilce-ad" required placeholder="Beşiktaş" />
             </div>
+
+            <!-- Gezi Durumu -->
             <div class="form-group">
               <label>Gezi Durumu</label>
               <div class="durum-sec-wrap">
@@ -210,6 +221,8 @@
                 </label>
               </div>
             </div>
+
+            <!-- Zengin Metin Editörü -->
             <div class="form-group">
               <label>Tanıtım Yazısı *</label>
               <div class="editor-toolbar">
@@ -223,37 +236,31 @@
                 </select>
                 <select class="editor-select" id="editor-punto">
                   <option value="">— Punto —</option>
-                  <option value="10">10</option>
-                  <option value="11">11</option>
-                  <option value="12">12</option>
-                  <option value="13">13</option>
-                  <option value="14">14</option>
-                  <option value="15">15</option>
-                  <option value="16">16</option>
-                  <option value="18">18</option>
-                  <option value="20">20</option>
-                  <option value="24">24</option>
-                  <option value="28">28</option>
-                  <option value="32">32</option>
+                  <option value="10">10</option><option value="11">11</option>
+                  <option value="12">12</option><option value="13">13</option>
+                  <option value="14">14</option><option value="15">15</option>
+                  <option value="16">16</option><option value="18">18</option>
+                  <option value="20">20</option><option value="24">24</option>
+                  <option value="28">28</option><option value="32">32</option>
                   <option value="36">36</option>
                 </select>
                 <div class="editor-sep"></div>
-                <button type="button" class="editor-btn" id="btn-bold" onclick="editorToggle('bold')" title="Kalın"><b>B</b></button>
-                <button type="button" class="editor-btn editor-italic" id="btn-italic" onclick="editorToggle('italic')" title="İtalik"><i>I</i></button>
-                <button type="button" class="editor-btn editor-underline" id="btn-underline" onclick="editorToggle('underline')" title="Altı Çizili"><u>U</u></button>
+                <button type="button" class="editor-btn" id="btn-bold"      onclick="editorToggle('bold')"       title="Kalın"><b>B</b></button>
+                <button type="button" class="editor-btn editor-italic"      id="btn-italic"    onclick="editorToggle('italic')"     title="İtalik"><i>I</i></button>
+                <button type="button" class="editor-btn editor-underline"   id="btn-underline" onclick="editorToggle('underline')"  title="Altı Çizili"><u>U</u></button>
                 <div class="editor-sep"></div>
-                <button type="button" class="editor-btn" onclick="document.execCommand('justifyLeft')" title="Sola">⬅</button>
+                <button type="button" class="editor-btn" onclick="document.execCommand('justifyLeft')"   title="Sola">⬅</button>
                 <button type="button" class="editor-btn" onclick="document.execCommand('justifyCenter')" title="Ortala">↔</button>
-                <button type="button" class="editor-btn" onclick="document.execCommand('justifyRight')" title="Sağa">➡</button>
+                <button type="button" class="editor-btn" onclick="document.execCommand('justifyRight')"  title="Sağa">➡</button>
                 <div class="editor-sep"></div>
-                <button type="button" class="editor-btn editor-foto-ekle" onclick="editorFotoEkle()" title="[foto:N] ekle">📷</button>
-                <button type="button" class="editor-btn editor-temizle" onclick="editorTemizle()" title="Formatı temizle">✕</button>
+                <button type="button" class="editor-btn editor-foto-ekle"  onclick="editorFotoEkle()" title="[foto:N] ekle">📷</button>
+                <button type="button" class="editor-btn editor-temizle"    onclick="editorTemizle()"  title="Formatı temizle">✕</button>
               </div>
               <div id="ilce-aciklama-editor" class="editor-alan" contenteditable="true" data-placeholder="İlçeyi tanıtın..."></div>
               <textarea id="ilce-aciklama" style="display:none;"></textarea>
             </div>
 
-            <!-- STORY FOTOSU -->
+            <!-- Story Fotosu -->
             <div class="form-group">
               <div class="foto-alan-baslik">
                 <span class="foto-alan-ikon">⭕</span>
@@ -264,22 +271,19 @@
               </div>
               <div class="upload-area" id="story-upload-area">
                 <input type="file" id="story-fotograf-dosya" accept="image/*" class="upload-input" />
-                <div class="upload-placeholder">
-                  <span class="upload-icon">⭕</span>
-                  <span>Fotoğraf seç</span>
-                </div>
+                <div class="upload-placeholder"><span class="upload-icon">⭕</span><span>Fotoğraf seç</span></div>
                 <div class="upload-preview story-preview" id="story-fotograf-preview" style="display:none;">
                   <img id="story-fotograf-img" src="" alt="" />
                   <div class="upload-preview-actions">
-                    <button type="button" class="upload-edit-btn" onclick="kirpmaAc('story')">✂️ Düzenle</button>
-                    <button type="button" class="upload-remove" onclick="storyFotoKaldir()">✕</button>
+                    <button type="button" class="upload-edit-btn" data-kirp="story">✂️ Düzenle</button>
+                    <button type="button" class="upload-remove"   data-kaldir-prefix="story-fotograf" data-kaldir-hidden="ilce-fotograf">✕</button>
                   </div>
                 </div>
               </div>
               <input type="hidden" id="ilce-fotograf" />
             </div>
 
-            <!-- KAPAK FOTOSU -->
+            <!-- Kapak Fotosu -->
             <div class="form-group">
               <div class="foto-alan-baslik">
                 <span class="foto-alan-ikon">🖼️</span>
@@ -290,21 +294,19 @@
               </div>
               <div class="upload-area" id="kapak-upload-area">
                 <input type="file" id="kapak-fotograf-dosya" accept="image/*" class="upload-input" />
-                <div class="upload-placeholder">
-                  <span class="upload-icon">🖼️</span>
-                  <span>Fotoğraf seç</span>
-                </div>
+                <div class="upload-placeholder"><span class="upload-icon">🖼️</span><span>Fotoğraf seç</span></div>
                 <div class="upload-preview kapak-preview" id="kapak-fotograf-preview" style="display:none;">
                   <img id="kapak-fotograf-img" src="" alt="" />
                   <div class="upload-preview-actions">
-                    <button type="button" class="upload-edit-btn" onclick="kirpmaAc('kapak')">✂️ Düzenle</button>
-                    <button type="button" class="upload-remove" onclick="kapakFotoKaldir()">✕</button>
+                    <button type="button" class="upload-edit-btn" data-kirp="kapak">✂️ Düzenle</button>
+                    <button type="button" class="upload-remove"   data-kaldir-prefix="kapak-fotograf" data-kaldir-hidden="ilce-kapak-fotograf">✕</button>
                   </div>
                 </div>
               </div>
               <input type="hidden" id="ilce-kapak-fotograf" />
             </div>
 
+            <!-- İçerik Fotoğrafları -->
             <div class="form-group">
               <label>İçerik Fotoğrafları <small style="font-weight:400;text-transform:none;">(yazıda [foto:1], [foto:2]... ile kullan)</small></label>
               <div id="icerik-foto-listesi" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;"></div>
@@ -317,6 +319,8 @@
               </div>
               <input type="hidden" id="ilce-icerik-fotolar" />
             </div>
+
+            <!-- Harita Embed -->
             <div class="form-group">
               <label>Google Maps Embed URL</label>
               <input type="url" id="ilce-harita" placeholder="https://www.google.com/maps/embed?pb=..." />
@@ -324,10 +328,13 @@
                 Google Maps → Paylaş → Haritayı göm → &lt;iframe&gt; içindeki src="..." linkini kopyala
               </small>
             </div>
+
+            <!-- Instagram -->
             <div class="form-group">
               <label>Instagram Kullanıcı Adı veya URL</label>
               <input type="text" id="ilce-instagram" placeholder="@kullaniciadi veya https://instagram.com/..." />
             </div>
+
             <div style="display:flex;gap:12px;flex-wrap:wrap;">
               <button type="submit" class="btn btn-primary" style="width:auto;" id="ilce-kaydet-btn">İlçe Ekle</button>
               <button type="button" class="btn btn-secondary" id="ilce-iptal-btn" style="display:none;">İptal</button>
@@ -352,138 +359,118 @@
       <!-- ===== HARİTA TAB ===== -->
       <div class="tab-panel" id="tab-harita">
 
-        <!-- Ülke Geçiş Butonları -->
         <div style="display:flex;gap:10px;margin-bottom:16px;">
-          <button class="btn btn-primary btn-sm harita-ulke-btn active" id="harita-ulke-tr" onclick="haritaUlkeSec('tr')" style="width:auto;">🇹🇷 Türkiye</button>
-          <button class="btn btn-secondary btn-sm harita-ulke-btn" id="harita-ulke-srb" onclick="haritaUlkeSec('srb')" style="width:auto;">🇷🇸 Sırbistan</button>
+          <button class="btn btn-primary btn-sm harita-ulke-btn active" id="harita-ulke-tr"  onclick="haritaUlkeSec('tr')"  style="width:auto;">🇹🇷 Türkiye</button>
+          <button class="btn btn-secondary btn-sm harita-ulke-btn"      id="harita-ulke-srb" onclick="haritaUlkeSec('srb')" style="width:auto;">🇷🇸 Sırbistan</button>
         </div>
 
         <!-- Türkiye Paneli -->
         <div id="harita-panel-tr">
-        <div class="admin-card">
-          <h3>İlçe Haritası Düzenleyici</h3>
-          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">
-            Haritada bir ilçeye tıkla → isim yaz → puan ver → kaydet.
-          </p>
+          <div class="admin-card">
+            <h3>İlçe Haritası Düzenleyici</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">
+              Haritada bir ilçeye tıkla → isim yaz → puan ver → kaydet.
+            </p>
 
-          <!-- Seçilen ilçe bilgisi -->
-          <div id="harita-secim-panel" style="display:none;background:var(--bg);border:1.5px solid var(--brown-40);border-radius:12px;padding:16px 18px;margin-bottom:16px;">
-            <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
-
-              <!-- İlçe + İl adı inputları -->
-              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px;">
-                <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Haritada Seçilen — <span id="harita-feature-idx" style="font-family:monospace;opacity:0.6;"></span></div>
-                <input id="harita-topo-ad-input" type="text" placeholder="İlçe adı  (Derecik)" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'Sanchez',serif;font-style:italic;color:var(--brown);background:var(--bg-card);box-sizing:border-box;" />
-                <input id="harita-topo-il-input" type="text" placeholder="İl adı  (Hakkari)" style="width:100%;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.82rem;color:var(--text-muted);background:var(--bg-card);box-sizing:border-box;" />
+            <!-- Seçilen ilçe paneli -->
+            <div id="harita-secim-panel" style="display:none;background:var(--bg);border:1.5px solid var(--brown-40);border-radius:12px;padding:16px 18px;margin-bottom:16px;">
+              <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px;">
+                  <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Haritada Seçilen — <span id="harita-feature-idx" style="font-family:monospace;opacity:0.6;"></span></div>
+                  <input id="harita-topo-ad-input" type="text" placeholder="İlçe adı (Derecik)"  style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'Sanchez',serif;font-style:italic;color:var(--brown);background:var(--bg-card);box-sizing:border-box;" />
+                  <input id="harita-topo-il-input" type="text" placeholder="İl adı (Hakkari)"    style="width:100%;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.82rem;color:var(--text-muted);background:var(--bg-card);box-sizing:border-box;" />
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:22px;">
+                  <select id="harita-eslesme-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);min-width:180px;">
+                    <option value="">— Blog ilçesi seç (opsiyonel) —</option>
+                  </select>
+                  <select id="harita-puan-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);">
+                    <option value="0">0 — Hiç gitmedim</option>
+                    <option value="1">1 — Yoldan geçtim</option>
+                    <option value="2">2 — Az gezdim</option>
+                    <option value="3">3 — Orta gezdim</option>
+                    <option value="4">4 — Çok gezdim</option>
+                    <option value="5">5 — Her yerini gezdim</option>
+                  </select>
+                  <button id="harita-kaydet-btn" class="btn btn-primary btn-sm" style="width:auto;">Kaydet</button>
+                  <button id="harita-iptal-btn"  class="btn btn-secondary btn-sm" style="width:auto;">İptal</button>
+                </div>
               </div>
+              <div id="harita-kaydet-alert" style="margin-top:10px;"></div>
+            </div>
 
-              <!-- Eşleştirme + puan + butonlar -->
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:22px;">
-                <select id="harita-eslesme-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);min-width:180px;">
-                  <option value="">— Blog ilçesi seç (opsiyonel) —</option>
-                </select>
-                <select id="harita-puan-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);">
-                  <option value="0">0 — Hiç gitmedim</option>
-                  <option value="1">1 — Yoldan geçtim</option>
-                  <option value="2">2 — Az gezdim</option>
-                  <option value="3">3 — Orta gezdim</option>
-                  <option value="4">4 — Çok gezdim</option>
-                  <option value="5">5 — Her yerini gezdim</option>
-                </select>
-                <button id="harita-kaydet-btn" class="btn btn-primary btn-sm" style="width:auto;">Kaydet</button>
-                <button id="harita-iptal-btn" class="btn btn-secondary btn-sm" style="width:auto;">İptal</button>
-              </div>
+            <div id="admin-harita-yukle" style="display:flex;align-items:center;justify-content:center;height:520px;gap:12px;color:var(--brown-60);">
+              <div class="spinner"></div><p>Harita yükleniyor...</p>
             </div>
-            <div id="harita-kaydet-alert" style="margin-top:10px;"></div>
-          </div>
+            <div id="admin-harita" style="visibility:hidden;height:520px;border-radius:14px;border:1px solid var(--border);overflow:hidden;background:#e8f0f5;"></div>
 
-          <!-- Admin Haritası -->
-          <div id="admin-harita-yukle" style="display:flex;align-items:center;justify-content:center;height:520px;gap:12px;color:var(--brown-60);">
-            <div class="spinner"></div><p>Harita yükleniyor...</p>
-          </div>
-          <div id="admin-harita" style="visibility:hidden;height:520px;border-radius:14px;border:1px solid var(--border);overflow:hidden;background:#e8f0f5;"></div>
-
-          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;">
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#1a7a3a;border-radius:2px;"></span> 5 — Her yer
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#4CAF50;border-radius:2px;"></span> 4 — Çok
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#8BC34A;border-radius:2px;"></span> 3 — Orta
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#FFC107;border-radius:2px;"></span> 2 — Az
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#FF7043;border-radius:2px;"></span> 1 — Yoldan geçtim
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#ffffff;border:1.5px solid #aaa;border-radius:2px;"></span> 0 — Gitmedim
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);">
-              <span style="display:inline-block;width:14px;height:10px;background:#d8d4ce;border:1px solid #bbb;border-radius:2px;"></span> İşaretlenmedi
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#1a7a3a;border-radius:2px;"></span> 5 — Her yer</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#4CAF50;border-radius:2px;"></span> 4 — Çok</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#8BC34A;border-radius:2px;"></span> 3 — Orta</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#FFC107;border-radius:2px;"></span> 2 — Az</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#FF7043;border-radius:2px;"></span> 1 — Yoldan geçtim</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#ffffff;border:1.5px solid #aaa;border-radius:2px;"></span> 0 — Gitmedim</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#d8d4ce;border:1px solid #bbb;border-radius:2px;"></span> İşaretlenmedi</div>
             </div>
           </div>
-        </div>
         </div><!-- /harita-panel-tr -->
 
         <!-- Sırbistan Paneli -->
         <div id="harita-panel-srb" style="display:none;">
-        <div class="admin-card">
-          <h3>Sırbistan Belediye Haritası Düzenleyici</h3>
-          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">
-            Haritada bir belediyeye tıkla → isim yaz → puan ver → kaydet.
-          </p>
+          <div class="admin-card">
+            <h3>Sırbistan Belediye Haritası Düzenleyici</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">
+              Haritada bir belediyeye tıkla → isim yaz → puan ver → kaydet.
+            </p>
 
-          <!-- Seçilen belediye paneli -->
-          <div id="srb-secim-panel" style="display:none;background:var(--bg);border:1.5px solid var(--brown-40);border-radius:12px;padding:16px 18px;margin-bottom:16px;">
-            <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
-              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px;">
-                <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Haritada Seçilen — <span id="srb-feature-idx" style="font-family:monospace;opacity:0.6;"></span></div>
-                <input id="srb-topo-ad-input" type="text" placeholder="Belediye adı (Beograd)" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'Sanchez',serif;font-style:italic;color:var(--brown);background:var(--bg-card);box-sizing:border-box;" />
-                <input id="srb-topo-okrug-input" type="text" placeholder="Okrug (Beogradski)" style="width:100%;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.82rem;color:var(--text-muted);background:var(--bg-card);box-sizing:border-box;" />
+            <div id="srb-secim-panel" style="display:none;background:var(--bg);border:1.5px solid var(--brown-40);border-radius:12px;padding:16px 18px;margin-bottom:16px;">
+              <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px;">
+                  <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Haritada Seçilen — <span id="srb-feature-idx" style="font-family:monospace;opacity:0.6;"></span></div>
+                  <input id="srb-topo-ad-input"    type="text" placeholder="Belediye adı (Beograd)" style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'Sanchez',serif;font-style:italic;color:var(--brown);background:var(--bg-card);box-sizing:border-box;" />
+                  <input id="srb-topo-okrug-input" type="text" placeholder="Okrug (Beogradski)"     style="width:100%;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.82rem;color:var(--text-muted);background:var(--bg-card);box-sizing:border-box;" />
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:22px;">
+                  <select id="srb-puan-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);">
+                    <option value="0">0 — Hiç gitmedim</option>
+                    <option value="1">1 — Yoldan geçtim</option>
+                    <option value="2">2 — Az gezdim</option>
+                    <option value="3">3 — Orta gezdim</option>
+                    <option value="4">4 — Çok gezdim</option>
+                    <option value="5">5 — Her yerini gezdim</option>
+                  </select>
+                  <button id="srb-kaydet-btn" class="btn btn-primary btn-sm"   style="width:auto;">Kaydet</button>
+                  <button id="srb-iptal-btn"  class="btn btn-secondary btn-sm" style="width:auto;">İptal</button>
+                </div>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:22px;">
-                <select id="srb-puan-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);">
-                  <option value="0">0 — Hiç gitmedim</option>
-                  <option value="1">1 — Yoldan geçtim</option>
-                  <option value="2">2 — Az gezdim</option>
-                  <option value="3">3 — Orta gezdim</option>
-                  <option value="4">4 — Çok gezdim</option>
-                  <option value="5">5 — Her yerini gezdim</option>
-                </select>
-                <button id="srb-kaydet-btn" class="btn btn-primary btn-sm" style="width:auto;">Kaydet</button>
-                <button id="srb-iptal-btn" class="btn btn-secondary btn-sm" style="width:auto;">İptal</button>
-              </div>
+              <div id="srb-kaydet-alert" style="margin-top:10px;"></div>
             </div>
-            <div id="srb-kaydet-alert" style="margin-top:10px;"></div>
-          </div>
 
-          <div id="srb-admin-yukle" style="display:flex;align-items:center;justify-content:center;height:480px;gap:12px;color:var(--brown-60);">
-            <div class="spinner"></div><p>Harita yükleniyor...</p>
-          </div>
-          <div id="srb-admin-harita" style="visibility:hidden;height:480px;border-radius:14px;border:1px solid var(--border);overflow:hidden;background:#e8f0f5;"></div>
+            <div id="srb-admin-yukle" style="display:flex;align-items:center;justify-content:center;height:480px;gap:12px;color:var(--brown-60);">
+              <div class="spinner"></div><p>Harita yükleniyor...</p>
+            </div>
+            <div id="srb-admin-harita" style="visibility:hidden;height:480px;border-radius:14px;border:1px solid var(--border);overflow:hidden;background:#e8f0f5;"></div>
 
-          <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;">
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#1a7a3a;border-radius:2px;"></span> 5 — Her yer</div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#4CAF50;border-radius:2px;"></span> 4 — Çok</div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#8BC34A;border-radius:2px;"></span> 3 — Orta</div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#FFC107;border-radius:2px;"></span> 2 — Az</div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#FF7043;border-radius:2px;"></span> 1 — Yoldan geçtim</div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#ffffff;border:1.5px solid #aaa;border-radius:2px;"></span> 0 — Gitmedim</div>
-            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#d8d4ce;border:1px solid #bbb;border-radius:2px;"></span> İşaretlenmedi</div>
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#1a7a3a;border-radius:2px;"></span> 5 — Her yer</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#4CAF50;border-radius:2px;"></span> 4 — Çok</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#8BC34A;border-radius:2px;"></span> 3 — Orta</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#FFC107;border-radius:2px;"></span> 2 — Az</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#FF7043;border-radius:2px;"></span> 1 — Yoldan geçtim</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#ffffff;border:1.5px solid #aaa;border-radius:2px;"></span> 0 — Gitmedim</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-muted);"><span style="display:inline-block;width:14px;height:10px;background:#d8d4ce;border:1px solid #bbb;border-radius:2px;"></span> İşaretlenmedi</div>
+            </div>
           </div>
         </div><!-- /harita-panel-srb -->
 
       </div><!-- /tab-harita -->
 
-    </div>
-  </div>
+    </div><!-- /admin-body -->
+  </div><!-- /admin-panel -->
 
   <!-- KIRPMA MODALI -->
-  <div id="kirpma-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+  <div id="kirpma-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.88);flex-direction:column;align-items:center;justify-content:center;padding:20px;">
     <div style="background:var(--bg-card);border-radius:20px;padding:24px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <h3 id="kirpma-baslik" style="font-family:'Sanchez',serif;font-style:italic;color:var(--brown);font-size:1.1rem;">Fotoğrafı Düzenle</h3>
@@ -494,1512 +481,27 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <span style="font-size:0.8rem;color:var(--text-muted);margin-right:4px;">En/Boy:</span>
-        <button class="kirpma-oran-btn active" onclick="kirpmaOranSec(this, NaN)" data-oran="serbest">Serbest</button>
-        <button class="kirpma-oran-btn" onclick="kirpmaOranSec(this, 16/9)" data-oran="16:9">16:9</button>
-        <button class="kirpma-oran-btn" onclick="kirpmaOranSec(this, 4/3)" data-oran="4:3">4:3</button>
-        <button class="kirpma-oran-btn" onclick="kirpmaOranSec(this, 1)" data-oran="1:1">1:1</button>
-        <button class="kirpma-oran-btn" onclick="kirpmaOranSec(this, 9/16)" data-oran="9:16">9:16</button>
+        <button class="kirpma-oran-btn active" onclick="kirpmaOranSec(this, NaN)"    data-oran="serbest">Serbest</button>
+        <button class="kirpma-oran-btn"        onclick="kirpmaOranSec(this, 16/9)"   data-oran="16:9">16:9</button>
+        <button class="kirpma-oran-btn"        onclick="kirpmaOranSec(this, 4/3)"    data-oran="4:3">4:3</button>
+        <button class="kirpma-oran-btn"        onclick="kirpmaOranSec(this, 1)"      data-oran="1">1:1</button>
+        <button class="kirpma-oran-btn"        onclick="kirpmaOranSec(this, 9/16)"   data-oran="9:16">9:16</button>
         <span style="margin-left:auto;display:flex;gap:8px;">
-          <button class="kirpma-oran-btn" onclick="cropperInst && cropperInst.rotate(-90)" title="90° sola döndür">↺ 90°</button>
-          <button class="kirpma-oran-btn" onclick="cropperInst && cropperInst.rotate(90)" title="90° sağa döndür">↻ 90°</button>
-          <button class="kirpma-oran-btn" onclick="cropperInst && cropperInst.scaleX(cropperInst.getData().scaleX === -1 ? 1 : -1)" title="Yatay çevir">↔️</button>
+          <button class="kirpma-oran-btn" onclick="window._cropperInst && window._cropperInst.rotate(-90)" title="90° sola">↺ 90°</button>
+          <button class="kirpma-oran-btn" onclick="window._cropperInst && window._cropperInst.rotate(90)"  title="90° sağa">↻ 90°</button>
+          <button class="kirpma-oran-btn" onclick="window._cropperInst && window._cropperInst.scaleX(window._cropperInst.getData().scaleX === -1 ? 1 : -1)" title="Yatay çevir">↔️</button>
         </span>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button class="btn btn-secondary" onclick="kirpmaKapat()" style="width:auto;">İptal</button>
-        <button class="btn btn-primary" id="kirpma-uygula-btn" onclick="kirpmaUygula()" style="width:auto;">✓ Uygula ve Yükle</button>
+        <button class="btn btn-primary"   onclick="kirpmaUygula()" id="kirpma-uygula-btn" style="width:auto;">✓ Uygula ve Yükle</button>
       </div>
     </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module">
-    import { db, auth } from './js/firebase-config.js';
-    import {
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-    import {
-      collection, getDocs, addDoc, updateDoc, deleteDoc,
-      doc, query, orderBy, where, serverTimestamp
-    } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-
-    // ===== GECE MODU =====
-    const toggle = document.getElementById('theme-toggle');
-    const saved = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', saved);
-    toggle.addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme');
-      const next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-    });
-
-    // ===== AUTH =====
-    onAuthStateChanged(auth, user => {
-      if (user) {
-        document.getElementById('login-ekran').style.display = 'none';
-        document.getElementById('admin-panel').style.display = '';
-        baslat();
-      } else {
-        document.getElementById('login-ekran').style.display = '';
-        document.getElementById('admin-panel').style.display = 'none';
-      }
-    });
-
-    document.getElementById('login-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const alertEl = document.getElementById('login-alert');
-      alertEl.innerHTML = '';
-      try {
-        await signInWithEmailAndPassword(auth,
-          document.getElementById('email').value,
-          document.getElementById('sifre').value
-        );
-      } catch (err) {
-        alertEl.innerHTML = `<div class="alert alert-error">Hatalı e-posta veya şifre.</div>`;
-      }
-    });
-
-    document.getElementById('cikis-btn').addEventListener('click', () => signOut(auth));
-
-    // ===== TABS =====
-    document.querySelectorAll('.admin-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-      });
-    });
-
-    // ===== ZENGİN METİN EDİTÖRÜ =====
-    const editor = document.getElementById('ilce-aciklama-editor');
-    const editorHidden = document.getElementById('ilce-aciklama');
-    const fontSelect = document.getElementById('editor-font');
-    const puntoSelect = document.getElementById('editor-punto');
-
-    function editorGuncelle() {
-      editorHidden.value = editor.innerHTML;
-    }
-
-    editor.addEventListener('input', editorGuncelle);
-
-    // İmleç pozisyonundaki stili oku → select'leri güncelle
-    editor.addEventListener('keyup', editorDurumGuncelle);
-    editor.addEventListener('mouseup', editorDurumGuncelle);
-
-    function editorDurumGuncelle() {
-      const sel = window.getSelection();
-      if (!sel.rangeCount) return;
-      const node = sel.anchorNode?.parentElement;
-      if (!node) return;
-
-      // Font bul
-      const font = window.getComputedStyle(node).fontFamily.replace(/['"]/g, '').split(',')[0].trim();
-      const fontOpts = [...fontSelect.options].map(o => o.value.toLowerCase());
-      const fontIdx = fontOpts.indexOf(font.toLowerCase());
-      fontSelect.selectedIndex = fontIdx >= 0 ? fontIdx : 0;
-
-      // Punto bul (px → pt yaklaşık)
-      const pxStr = window.getComputedStyle(node).fontSize;
-      const px = parseFloat(pxStr);
-      const pt = Math.round(px * 0.75);
-      const ptOpts = [...puntoSelect.options].map(o => parseInt(o.value));
-      const closest = ptOpts.reduce((prev, curr) => Math.abs(curr - pt) < Math.abs(prev - pt) ? curr : prev, ptOpts[1] || 12);
-      puntoSelect.value = closest || '';
-
-      // Bold/italic/underline butonlarını güncelle
-      document.getElementById('btn-bold').classList.toggle('editor-btn-aktif', document.queryCommandState('bold'));
-      document.getElementById('btn-italic').classList.toggle('editor-btn-aktif', document.queryCommandState('italic'));
-      document.getElementById('btn-underline').classList.toggle('editor-btn-aktif', document.queryCommandState('underline'));
-    }
-
-    // Font uygula
-    fontSelect.addEventListener('change', () => {
-      const font = fontSelect.value;
-      if (!font) return;
-      editor.focus();
-      document.execCommand('fontName', false, font);
-      editorGuncelle();
-    });
-
-    // Punto uygula
-    puntoSelect.addEventListener('change', () => {
-      const pt = puntoSelect.value;
-      if (!pt) return;
-      editor.focus();
-      // execCommand fontSize sadece 1-7 destekler, span ile yapalım
-      const sel = window.getSelection();
-      if (sel.rangeCount && !sel.isCollapsed) {
-        const range = sel.getRangeAt(0);
-        const span = document.createElement('span');
-        span.style.fontSize = pt + 'pt';
-        try {
-          range.surroundContents(span);
-        } catch(e) {
-          span.appendChild(range.extractContents());
-          range.insertNode(span);
-        }
-        editorGuncelle();
-      }
-    });
-
-    window.editorToggle = (komut) => {
-      editor.focus();
-      document.execCommand(komut, false, null);
-      editorDurumGuncelle();
-      editorGuncelle();
-    };
-
-    window.editorFotoEkle = () => {
-      const sayi = prompt('Kaçıncı içerik fotoğrafını eklemek istiyorsun?', '1');
-      if (!sayi) return;
-      editor.focus();
-      document.execCommand('insertText', false, `[foto:${sayi}]`);
-      editorGuncelle();
-    };
-
-    window.editorTemizle = () => {
-      editor.focus();
-      document.execCommand('removeFormat', false, null);
-      editorGuncelle();
-    };
-
-    function editorDoldur(html) {
-      editor.innerHTML = html || '';
-      editorHidden.value = html || '';
-    }
-
-    function editorSifirla() {
-      editor.innerHTML = '';
-      editorHidden.value = '';
-      fontSelect.selectedIndex = 0;
-      puntoSelect.selectedIndex = 0;
-    }
-    const CLOUD_NAME = 'qfrnbu9y';
-    const UPLOAD_PRESET = 'z01gkjtv';
-
-    async function cloudinaryYukle(dosya) {
-      const formData = new FormData();
-      formData.append('file', dosya);
-      formData.append('upload_preset', UPLOAD_PRESET);
-      formData.append('folder', 'gezginbirbaykus');
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
-        method: 'POST',
-        body: formData
-      });
-      if (!res.ok) throw new Error('Fotoğraf yüklenemedi');
-      const data = await res.json();
-      return data.secure_url;
-    }
-
-    function uploadDinle(prefix) {
-      const input = document.getElementById(`${prefix}-fotograf-dosya`);
-      input.addEventListener('change', () => {
-        const dosya = input.files[0];
-        if (!dosya) return;
-        const reader = new FileReader();
-        reader.onload = e => {
-          document.getElementById(`${prefix}-fotograf-img`).src = e.target.result;
-          document.getElementById(`${prefix}-fotograf-preview`).style.display = '';
-          document.getElementById(`${prefix}-upload-area`).querySelector('.upload-placeholder').style.display = 'none';
-          // Kapak fotosu için kırpma editörünü aç
-          if (prefix === 'ilce') {
-            kirpmaAc('kapak', e.target.result);
-          }
-        };
-        reader.readAsDataURL(dosya);
-      });
-    }
-
-    window.fotografKaldir = (prefix) => {
-      document.getElementById(`${prefix}-fotograf-dosya`).value = '';
-      document.getElementById(`${prefix}-fotograf`).value = '';
-      document.getElementById(`${prefix}-fotograf-img`).src = '';
-      document.getElementById(`${prefix}-fotograf-preview`).style.display = 'none';
-      document.getElementById(`${prefix}-upload-area`).querySelector('.upload-placeholder').style.display = '';
-    };
-
-    // Story ve kapak ayrı upload dinleyicileri
-    function uploadDinleBasit(inputId, imgId, previewId, areaId, hiddenId, kirpmaHedefAdi) {
-      document.getElementById(inputId).addEventListener('change', (e) => {
-        const dosya = e.target.files[0];
-        if (!dosya) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById(imgId).src = ev.target.result;
-          document.getElementById(previewId).style.display = '';
-          document.getElementById(areaId).querySelector('.upload-placeholder').style.display = 'none';
-          kirpmaAc(kirpmaHedefAdi, ev.target.result);
-        };
-        reader.readAsDataURL(dosya);
-      });
-    }
-
-    uploadDinleBasit('story-fotograf-dosya', 'story-fotograf-img', 'story-fotograf-preview', 'story-upload-area', 'ilce-fotograf', 'story');
-    uploadDinleBasit('kapak-fotograf-dosya', 'kapak-fotograf-img', 'kapak-fotograf-preview', 'kapak-upload-area', 'ilce-kapak-fotograf', 'kapak');
-    // Ülke story/kapak
-    uploadDinleBasit('ulke-story-dosya', 'ulke-story-img', 'ulke-story-preview', 'ulke-story-upload-area', 'ulke-fotograf', 'ulke-story');
-    // İl story
-    uploadDinleBasit('il-story-dosya', 'il-story-img', 'il-story-preview', 'il-story-upload-area', 'il-fotograf', 'il-story');
-
-    // Genel foto kaldır (ulke-story, ulke-kapak, il-story, il-kapak için)
-    window.genericFotoKaldir = (prefix) => {
-      const dosyaId = prefix.replace('-', '') + '-dosya'; // ulkestory-dosya olmaz, farklı yap
-      // prefix: 'ulke-story', 'ulke-kapak', 'il-story', 'il-kapak'
-      const [ent, tip] = prefix.split('-'); // 'ulke','story' veya 'il','kapak'
-      const hiddenId = tip === 'story' ? `${ent}-fotograf` : `${ent}-kapak-fotograf`;
-      document.getElementById(`${prefix}-dosya`).value = '';
-      document.getElementById(hiddenId).value = '';
-      document.getElementById(`${prefix}-img`).src = '';
-      document.getElementById(`${prefix}-preview`).style.display = 'none';
-      document.getElementById(`${prefix}-upload-area`).querySelector('.upload-placeholder').style.display = '';
-    };
-
-    window.storyFotoKaldir = () => {
-      document.getElementById('story-fotograf-dosya').value = '';
-      document.getElementById('ilce-fotograf').value = '';
-      document.getElementById('story-fotograf-img').src = '';
-      document.getElementById('story-fotograf-preview').style.display = 'none';
-      document.getElementById('story-upload-area').querySelector('.upload-placeholder').style.display = '';
-    };
-
-    window.kapakFotoKaldir = () => {
-      document.getElementById('kapak-fotograf-dosya').value = '';
-      document.getElementById('ilce-kapak-fotograf').value = '';
-      document.getElementById('kapak-fotograf-img').src = '';
-      document.getElementById('kapak-fotograf-preview').style.display = 'none';
-      document.getElementById('kapak-upload-area').querySelector('.upload-placeholder').style.display = '';
-    };
-
-    // ===== KIRPMA EDİTÖRÜ =====
-    let cropperInst = null;
-    let kirpmaHedef = null; // 'kapak' veya index sayısı
-    let kirpmaCallback = null;
-    let kirpmaIptalCallback = null;
-
-    // Promise tabanlı kırpma — içerik fotoğrafları için
-    function kirpmaAcVeBekle(src, onUygula, onIptal) {
-      return new Promise(resolve => {
-        kirpmaCallback = async (url) => { await onUygula(url); resolve(); };
-        kirpmaIptalCallback = () => { onIptal && onIptal(); resolve(); };
-        _kirpmaGoster(src, null);
-      });
-    }
-
-    window.kirpmaAc = (hedef, dosyaUrl) => {
-      kirpmaHedef = hedef;
-      // Hedef → hidden field ve img/preview ID'lerini belirle
-      const hedefMap = {
-        'story':      { hidden: 'ilce-fotograf',      img: 'story-fotograf-img',  preview: 'story-fotograf-preview',  area: 'story-upload-area' },
-        'kapak':      { hidden: 'ilce-kapak-fotograf', img: 'kapak-fotograf-img',  preview: 'kapak-fotograf-preview',  area: 'kapak-upload-area' },
-        'ulke-story': { hidden: 'ulke-fotograf',       img: 'ulke-story-img',      preview: 'ulke-story-preview',      area: 'ulke-story-upload-area' },
-        'ulke-kapak': { hidden: 'ulke-kapak-fotograf', img: 'ulke-kapak-img',      preview: 'ulke-kapak-preview',      area: 'ulke-kapak-upload-area' },
-        'il-story':   { hidden: 'il-fotograf',         img: 'il-story-img',        preview: 'il-story-preview',        area: 'il-story-upload-area' },
-        'il-kapak':   { hidden: 'il-kapak-fotograf',   img: 'il-kapak-img',        preview: 'il-kapak-preview',        area: 'il-kapak-upload-area' },
-      };
-
-      const isStory = hedef === 'story' || hedef.endsWith('-story');
-      const isKapak = hedef === 'kapak' || hedef.endsWith('-kapak');
-      const varsayilanOran = isStory ? 1 : isKapak ? 16/9 : NaN;
-
-      kirpmaCallback = async (url) => {
-        if (hedefMap[hedef]) {
-          const m = hedefMap[hedef];
-          document.getElementById(m.hidden).value = url;
-          document.getElementById(m.img).src = url;
-          document.getElementById(m.preview).style.display = '';
-          document.getElementById(m.area).querySelector('.upload-placeholder').style.display = 'none';
-        } else if (typeof hedef === 'number') {
-          icerikFotolar[hedef] = url;
-          renderIcerikFotoListesi();
-        }
-      };
-      kirpmaIptalCallback = null;
-
-      let src = dosyaUrl;
-      if (!src && hedefMap[hedef]) src = document.getElementById(hedefMap[hedef].img).src;
-      else if (!src && typeof hedef === 'number') src = icerikFotolar[hedef];
-
-      _kirpmaGoster(src, hedef, varsayilanOran);
-    };
-
-    function _kirpmaGoster(src, hedef, varsayilanOran) {
-      kirpmaHedef = hedef;
-      const modal = document.getElementById('kirpma-modal');
-      const img = document.getElementById('kirpma-img');
-      modal.style.display = 'flex';
-      if (cropperInst) { cropperInst.destroy(); cropperInst = null; }
-      img.src = src;
-      // Oran butonlarını güncelle
-      const oran = varsayilanOran !== undefined ? varsayilanOran : NaN;
-      document.querySelectorAll('.kirpma-oran-btn[data-oran]').forEach(b => {
-        b.classList.remove('active');
-        const bOran = b.dataset.oran === 'serbest' ? NaN :
-                      b.dataset.oran === '1' ? 1 :
-                      b.dataset.oran === '16:9' ? 16/9 :
-                      b.dataset.oran === '4:3' ? 4/3 :
-                      b.dataset.oran === '9:16' ? 9/16 : NaN;
-        if ((isNaN(oran) && isNaN(bOran)) || bOran === oran) b.classList.add('active');
-      });
-      // Başlığı güncelle
-      const baslikEl = document.getElementById('kirpma-baslik');
-      if (baslikEl) {
-        baslikEl.textContent = hedef === 'story' ? 'Story Fotosu Düzenle (1:1)' :
-                               hedef === 'kapak' ? 'Kapak Fotosu Düzenle (16:9)' : 'Fotoğraf Düzenle';
-      }
-      img.onload = () => {
-        cropperInst = new Cropper(img, {
-          viewMode: 1, autoCropArea: 1,
-          aspectRatio: isNaN(oran) ? NaN : oran,
-          movable: true, zoomable: true,
-          rotatable: true, scalable: true, responsive: true
-        });
-      };
-    }
-
-    window.kirpmaKapat = () => {
-      document.getElementById('kirpma-modal').style.display = 'none';
-      if (cropperInst) { cropperInst.destroy(); cropperInst = null; }
-      if (kirpmaIptalCallback) kirpmaIptalCallback();
-      kirpmaCallback = null; kirpmaIptalCallback = null;
-    };
-
-    window.kirpmaOranSec = (btn, oran) => {
-      document.querySelectorAll('.kirpma-oran-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (cropperInst) cropperInst.setAspectRatio(isNaN(oran) ? NaN : oran);
-    };
-
-    window.kirpmaUygula = async () => {
-      if (!cropperInst) return;
-      const applyBtn = document.getElementById('kirpma-uygula-btn');
-      applyBtn.disabled = true; applyBtn.textContent = 'Yükleniyor...';
-      try {
-        const canvas = cropperInst.getCroppedCanvas({ maxWidth: 2400, maxHeight: 2400 });
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
-        const dosya = new File([blob], 'kirpilmis.jpg', { type: 'image/jpeg' });
-        const url = await cloudinaryYukle(dosya);
-        document.getElementById('kirpma-modal').style.display = 'none';
-        if (cropperInst) { cropperInst.destroy(); cropperInst = null; }
-        if (kirpmaCallback) await kirpmaCallback(url);
-        kirpmaCallback = null; kirpmaIptalCallback = null;
-      } catch(err) {
-        alert('Hata: ' + err.message);
-      } finally {
-        applyBtn.disabled = false; applyBtn.textContent = '✓ Uygula ve Yükle';
-      }
-    };
-
-    // ===== DRAG-DROP SIRALAMA =====
-    let dragIdx = null;
-
-    function dragDropBagla() {
-      const liste = document.getElementById('icerik-foto-listesi');
-      liste.querySelectorAll('.icerik-foto-item').forEach((item, i) => {
-        item.draggable = true;
-        item.style.cursor = 'grab';
-        item.addEventListener('dragstart', () => { dragIdx = i; item.style.opacity = '0.5'; });
-        item.addEventListener('dragend', () => { item.style.opacity = '1'; dragIdx = null; });
-        item.addEventListener('dragover', e => { e.preventDefault(); item.style.background = 'var(--brown-10)'; });
-        item.addEventListener('dragleave', () => { item.style.background = ''; });
-        item.addEventListener('drop', e => {
-          e.preventDefault();
-          item.style.background = '';
-          if (dragIdx === null || dragIdx === i) return;
-          const [tasinan] = icerikFotolar.splice(dragIdx, 1);
-          icerikFotolar.splice(i, 0, tasinan);
-          renderIcerikFotoListesi();
-        });
-      });
-    }
-
-    // ===== İÇERİK FOTOĞRAFLARI =====
-    let icerikFotolar = []; // string[] — Cloudinary URL'leri
-
-    document.getElementById('icerik-fotograf-dosya').addEventListener('change', async (e) => {
-      const dosyalar = Array.from(e.target.files);
-      if (!dosyalar.length) return;
-      const btn = document.getElementById('icerik-ekle-btn');
-      btn.disabled = true; btn.textContent = 'Yükleniyor...';
-      for (const dosya of dosyalar) {
-        // Her fotoğraf için kırpma editörü aç
-        await new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onload = async ev => {
-            await kirpmaAcVeBekle(ev.target.result, async (url) => {
-              icerikFotolar.push(url);
-              renderIcerikFotoListesi();
-              resolve();
-            }, () => resolve()); // iptal edilirse atla
-          };
-          reader.readAsDataURL(dosya);
-        });
-      }
-      e.target.value = '';
-      btn.disabled = false; btn.textContent = '+ Fotoğraf Ekle';
-    });
-
-    function renderIcerikFotoListesi() {
-      const liste = document.getElementById('icerik-foto-listesi');
-      document.getElementById('ilce-icerik-fotolar').value = JSON.stringify(icerikFotolar);
-      if (!icerikFotolar.length) {
-        liste.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);padding:4px 0;">Henüz fotoğraf eklenmedi.</p>';
-        return;
-      }
-      liste.innerHTML = icerikFotolar.map((url, i) => `
-        <div class="icerik-foto-item" data-idx="${i}">
-          <img src="${url}" alt="foto ${i+1}" />
-          <div class="icerik-foto-info">
-            <span class="icerik-foto-etiket" title="Yazıya kopyala için tıkla" onclick="navigator.clipboard.writeText('[foto:${i+1}]')" style="cursor:copy;">[foto:${i+1}]</span>
-            <span style="font-size:0.72rem;color:var(--text-muted);">tıkla → kopyala</span>
-          </div>
-          <div class="icerik-foto-actions">
-            <button type="button" class="icerik-btn" title="Yukarı taşı" onclick="icerikFotoTasi(${i},-1)" ${i===0?'disabled':''}>↑</button>
-            <button type="button" class="icerik-btn" title="Aşağı taşı" onclick="icerikFotoTasi(${i},1)" ${i===icerikFotolar.length-1?'disabled':''}>↓</button>
-            <button type="button" class="icerik-btn" title="Kırp / Düzenle" onclick="kirpmaAc(${i})">✂️</button>
-            <button type="button" class="icerik-btn icerik-btn-degistir" title="Değiştir" onclick="icerikFotoDegistir(${i})">🔄</button>
-            <button type="button" class="icerik-btn icerik-btn-sil" title="Sil" onclick="icerikFotoKaldir(${i})">✕</button>
-          </div>
-        </div>`).join('');
-      dragDropBagla();
-    }
-
-    window.icerikFotoKaldir = (i) => {
-      icerikFotolar.splice(i, 1);
-      renderIcerikFotoListesi();
-    };
-
-    window.icerikFotoTasi = (i, yon) => {
-      const j = i + yon;
-      if (j < 0 || j >= icerikFotolar.length) return;
-      [icerikFotolar[i], icerikFotolar[j]] = [icerikFotolar[j], icerikFotolar[i]];
-      renderIcerikFotoListesi();
-    };
-
-    window.icerikFotoDegistir = (i) => {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.onchange = async () => {
-        const dosya = input.files[0];
-        if (!dosya) return;
-        const item = document.querySelector(`.icerik-foto-item[data-idx="${i}"] img`);
-        if (item) item.style.opacity = '0.4';
-        const url = await cloudinaryYukle(dosya);
-        icerikFotolar[i] = url;
-        renderIcerikFotoListesi();
-      };
-      input.click();
-    };
-
-    function icerikFotolariSifirla() {
-      icerikFotolar = [];
-      renderIcerikFotoListesi();
-      document.getElementById('ilce-icerik-fotolar').value = '';
-    }
-
-    // ===== HELPERS =====
-    function goster(alertId, mesaj, tip = 'success') {
-      const el = document.getElementById(alertId);
-      el.innerHTML = `<div class="alert alert-${tip}">${mesaj}</div>`;
-      setTimeout(() => { el.innerHTML = ''; }, 4000);
-    }
-
-    // ===== BAŞLAT =====
-    let ulkeler = [];
-    let iller = [];
-    let ilceler = [];
-
-    async function baslat() {
-      await ulkeleriYukle();
-      await illeriYukle();
-      await ilceleriYukle();
-      selectleriDoldur();
-    }
-
-    // ===== ÜLKELER =====
-    async function ulkeleriYukle() {
-      const snap = await getDocs(collection(db, 'ulkeler'));
-      ulkeler = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      ulkeler.sort((a, b) => {
-        const aTr = a.ad.replace(/^\W+/, '').toLowerCase().startsWith('türkiye');
-        const bTr = b.ad.replace(/^\W+/, '').toLowerCase().startsWith('türkiye');
-        if (aTr && !bTr) return -1;
-        if (!aTr && bTr) return 1;
-        return a.ad.localeCompare(b.ad, 'tr');
-      });
-      renderUlkeler();
-    }
-
-    function renderUlkeler() {
-      const liste = document.getElementById('ulke-listesi');
-      if (!ulkeler.length) {
-        liste.innerHTML = '<p style="color:#6E6E63;font-size:0.9rem;">Henüz ülke eklenmemiş.</p>';
-        return;
-      }
-      liste.innerHTML = ulkeler.map(u => `
-        <div class="list-item">
-          <div class="list-item-info">
-            <h4>${u.ad}</h4>
-          </div>
-          <div class="list-item-actions">
-            <button class="btn btn-secondary btn-sm" onclick="ulkeDuzenle('${u.id}')">Düzenle</button>
-            <button class="btn btn-danger btn-sm" onclick="ulkeSil('${u.id}')">Sil</button>
-          </div>
-        </div>`).join('');
-    }
-
-    window.ulkeSil = async (id) => {
-      if (!confirm('Bu ülkeyi silmek istediğine emin misin?')) return;
-      await deleteDoc(doc(db, 'ulkeler', id));
-      await ulkeleriYukle();
-      selectleriDoldur();
-      goster('ulke-alert', 'Ülke silindi.');
-    };
-
-    window.ulkeDuzenle = (id) => {
-      const ulke = ulkeler.find(u => u.id === id);
-      if (!ulke) return;
-      document.getElementById('ulke-edit-id').value = id;
-      document.getElementById('ulke-ad').value = ulke.ad || '';
-      // Story fotosu
-      document.getElementById('ulke-fotograf').value = ulke.fotograf || '';
-      if (ulke.fotograf) {
-        document.getElementById('ulke-story-img').src = ulke.fotograf;
-        document.getElementById('ulke-story-preview').style.display = '';
-        document.getElementById('ulke-story-upload-area').querySelector('.upload-placeholder').style.display = 'none';
-      } else {
-        document.getElementById('ulke-story-preview').style.display = 'none';
-        document.getElementById('ulke-story-upload-area').querySelector('.upload-placeholder').style.display = '';
-      }
-      // Kapak fotosu
-      document.getElementById('ulke-kapak-fotograf').value = ulke.kapakFotograf || '';
-      if (ulke.kapakFotograf) {
-        document.getElementById('ulke-kapak-img').src = ulke.kapakFotograf;
-        document.getElementById('ulke-kapak-preview').style.display = '';
-        document.getElementById('ulke-kapak-upload-area').querySelector('.upload-placeholder').style.display = 'none';
-      } else {
-        document.getElementById('ulke-kapak-preview').style.display = 'none';
-        document.getElementById('ulke-kapak-upload-area').querySelector('.upload-placeholder').style.display = '';
-      }
-      document.getElementById('ulke-form-baslik').textContent = 'Ülke Düzenle';
-      document.getElementById('ulke-kaydet-btn').textContent = 'Değişiklikleri Kaydet';
-      document.getElementById('ulke-iptal-btn').style.display = '';
-      document.getElementById('ulke-form').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    document.getElementById('ulke-iptal-btn').addEventListener('click', () => {
-      document.getElementById('ulke-form').reset();
-      document.getElementById('ulke-edit-id').value = '';
-      document.getElementById('ulke-form-baslik').textContent = 'Yeni Ülke Ekle';
-      document.getElementById('ulke-kaydet-btn').textContent = 'Ülke Ekle';
-      document.getElementById('ulke-iptal-btn').style.display = 'none';
-      genericFotoKaldir('ulke-story');
-    });
-
-    document.getElementById('ulke-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = document.getElementById('ulke-kaydet-btn');
-      const editId = document.getElementById('ulke-edit-id').value;
-      const eskiBtn = btn.textContent;
-      btn.disabled = true; btn.textContent = 'Kaydediliyor...';
-      try {
-        const data = {
-          ad: document.getElementById('ulke-ad').value.trim(),
-          fotograf: document.getElementById('ulke-fotograf').value,
-          aciklama: ''
-        };
-        if (editId) {
-          await updateDoc(doc(db, 'ulkeler', editId), data);
-          document.getElementById('ulke-edit-id').value = '';
-          document.getElementById('ulke-form-baslik').textContent = 'Yeni Ülke Ekle';
-          document.getElementById('ulke-kaydet-btn').textContent = 'Ülke Ekle';
-          document.getElementById('ulke-iptal-btn').style.display = 'none';
-          goster('ulke-alert', 'Ülke güncellendi!');
-        } else {
-          data.olusturuldu = serverTimestamp();
-          await addDoc(collection(db, 'ulkeler'), data);
-          goster('ulke-alert', 'Ülke başarıyla eklendi!');
-        }
-        e.target.reset();
-        genericFotoKaldir('ulke-story');
-        await ulkeleriYukle();
-        selectleriDoldur();
-      } catch (err) {
-        goster('ulke-alert', 'Hata oluştu: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = eskiBtn;
-      }
-    });
-
-    // ===== İLLER =====
-    async function illeriYukle() {
-      const snap = await getDocs(collection(db, 'iller'));
-      iller = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      iller.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-      renderIller();
-    }
-
-    function renderIller() {
-      const liste = document.getElementById('il-listesi');
-      if (!iller.length) {
-        liste.innerHTML = '<p style="color:#6E6E63;font-size:0.9rem;">Henüz il eklenmemiş.</p>';
-        return;
-      }
-      liste.innerHTML = iller.map(il => {
-        const ulke = ulkeler.find(u => u.id === il.ulkeId);
-        return `
-        <div class="list-item">
-          <div class="list-item-info">
-            <h4>${il.ad}</h4>
-            <p>${ulke ? ulke.ad : ''}${il.plaka ? ' — ' + il.plaka : ''}</p>
-          </div>
-          <div class="list-item-actions">
-            <button class="btn btn-secondary btn-sm" onclick="ilDuzenle('${il.id}')">Düzenle</button>
-            <button class="btn btn-danger btn-sm" onclick="ilSil('${il.id}')">Sil</button>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    window.ilSil = async (id) => {
-      if (!confirm('Bu ili silmek istediğine emin misin?')) return;
-      await deleteDoc(doc(db, 'iller', id));
-      await illeriYukle();
-      selectleriDoldur();
-      goster('il-alert', 'İl silindi.');
-    };
-
-    window.ilDuzenle = (id) => {
-      const il = iller.find(i => i.id === id);
-      if (!il) return;
-      document.getElementById('il-edit-id').value = id;
-      document.getElementById('il-ulke').value = il.ulkeId || '';
-      document.getElementById('il-ad').value = il.ad || '';
-      document.getElementById('il-plaka').value = il.plaka || '';
-      // Story fotosu
-      document.getElementById('il-fotograf').value = il.fotograf || '';
-      if (il.fotograf) {
-        document.getElementById('il-story-img').src = il.fotograf;
-        document.getElementById('il-story-preview').style.display = '';
-        document.getElementById('il-story-upload-area').querySelector('.upload-placeholder').style.display = 'none';
-      } else {
-        document.getElementById('il-story-preview').style.display = 'none';
-        document.getElementById('il-story-upload-area').querySelector('.upload-placeholder').style.display = '';
-      }
-      // Kapak fotosu
-      document.getElementById('il-kapak-fotograf').value = il.kapakFotograf || '';
-      if (il.kapakFotograf) {
-        document.getElementById('il-kapak-img').src = il.kapakFotograf;
-        document.getElementById('il-kapak-preview').style.display = '';
-        document.getElementById('il-kapak-upload-area').querySelector('.upload-placeholder').style.display = 'none';
-      } else {
-        document.getElementById('il-kapak-preview').style.display = 'none';
-        document.getElementById('il-kapak-upload-area').querySelector('.upload-placeholder').style.display = '';
-      }
-      document.getElementById('il-form-baslik').textContent = 'İl Düzenle';
-      document.getElementById('il-kaydet-btn').textContent = 'Değişiklikleri Kaydet';
-      document.getElementById('il-iptal-btn').style.display = '';
-      document.getElementById('il-form').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    document.getElementById('il-iptal-btn').addEventListener('click', () => {
-      document.getElementById('il-form').reset();
-      document.getElementById('il-edit-id').value = '';
-      document.getElementById('il-form-baslik').textContent = 'Yeni İl Ekle';
-      document.getElementById('il-kaydet-btn').textContent = 'İl Ekle';
-      document.getElementById('il-iptal-btn').style.display = 'none';
-      genericFotoKaldir('il-story');
-    });
-
-    document.getElementById('il-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = document.getElementById('il-kaydet-btn');
-      const editId = document.getElementById('il-edit-id').value;
-      const eskiBtn = btn.textContent;
-      btn.disabled = true; btn.textContent = 'Kaydediliyor...';
-      try {
-        const data = {
-          ulkeId: document.getElementById('il-ulke').value,
-          ad: document.getElementById('il-ad').value.trim(),
-          plaka: document.getElementById('il-plaka').value.trim(),
-          fotograf: document.getElementById('il-fotograf').value
-        };
-
-        if (editId) {
-          await updateDoc(doc(db, 'iller', editId), data);
-          document.getElementById('il-edit-id').value = '';
-          document.getElementById('il-form-baslik').textContent = 'Yeni İl Ekle';
-          document.getElementById('il-kaydet-btn').textContent = 'İl Ekle';
-          document.getElementById('il-iptal-btn').style.display = 'none';
-          goster('il-alert', 'İl güncellendi!');
-        } else {
-          data.olusturuldu = serverTimestamp();
-          await addDoc(collection(db, 'iller'), data);
-          goster('il-alert', 'İl başarıyla eklendi!');
-        }
-        e.target.reset();
-        genericFotoKaldir('il-story');
-        await illeriYukle();
-        selectleriDoldur();
-      } catch (err) {
-        goster('il-alert', 'Hata oluştu: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = eskiBtn;
-      }
-    });
-
-    // ===== İLÇELER =====
-    async function ilceleriYukle(filtreIlId = '') {
-      let snap;
-      if (filtreIlId) {
-        snap = await getDocs(query(collection(db, 'ilceler'), where('ilId', '==', filtreIlId)));
-      } else {
-        snap = await getDocs(collection(db, 'ilceler'));
-      }
-      ilceler = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      ilceler.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-      renderIlceler();
-    }
-
-    function renderIlceler() {
-      const liste = document.getElementById('ilce-listesi');
-      if (!ilceler.length) {
-        liste.innerHTML = '<p style="color:#6E6E63;font-size:0.9rem;">Henüz ilçe eklenmemiş.</p>';
-        return;
-      }
-      liste.innerHTML = ilceler.map(ilce => {
-        const il = iller.find(i => i.id === ilce.ilId);
-        return `
-        <div class="list-item">
-          <div class="list-item-info">
-            <h4>${ilce.ad}</h4>
-            <p>${il ? il.ad : ''} — ${(ilce.aciklama || '').substring(0, 60)}...</p>
-          </div>
-          <div class="list-item-actions">
-            <button class="btn btn-secondary btn-sm" onclick="ilceDuzenle('${ilce.id}')">Düzenle</button>
-            <button class="btn btn-danger btn-sm" onclick="ilceSil('${ilce.id}')">Sil</button>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    window.ilceSil = async (id) => {
-      if (!confirm('Bu ilçeyi silmek istediğine emin misin?')) return;
-      await deleteDoc(doc(db, 'ilceler', id));
-      await ilceleriYukle();
-      goster('ilce-alert', 'İlçe silindi.');
-    };
-
-    window.ilceDuzenle = (id) => {
-      const ilce = ilceler.find(i => i.id === id);
-      if (!ilce) return;
-
-      // Tab'ı ilçeye geç
-      document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelector('[data-tab="ilce"]').classList.add('active');
-      document.getElementById('tab-ilce').classList.add('active');
-
-      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-
-      setVal('ilce-edit-id', id);
-      setVal('ilce-ad', ilce.ad);
-      // Durum radio
-      const durumVal = ilce.durum || 'gezilmedi';
-      const durumEl = document.querySelector(`input[name="ilce-durum"][value="${durumVal}"]`);
-      if (durumEl) durumEl.checked = true;
-      editorDoldur(ilce.aciklama);
-      setVal('ilce-harita', ilce.haritaEmbed);
-      setVal('ilce-instagram', ilce.instagram);
-
-      // İçerik fotoğrafları
-      icerikFotolar = ilce.icerikFotolar || [];
-      renderIcerikFotoListesi();
-
-      // Story fotosu
-      setVal('ilce-fotograf', ilce.fotograf);
-      const storyPreview = document.getElementById('story-fotograf-preview');
-      const storyArea = document.getElementById('story-upload-area');
-      if (ilce.fotograf && storyPreview && storyArea) {
-        document.getElementById('story-fotograf-img').src = ilce.fotograf;
-        storyPreview.style.display = '';
-        storyArea.querySelector('.upload-placeholder').style.display = 'none';
-      } else if (storyPreview && storyArea) {
-        storyPreview.style.display = 'none';
-        storyArea.querySelector('.upload-placeholder').style.display = '';
-      }
-
-      // Kapak fotosu
-      setVal('ilce-kapak-fotograf', ilce.kapakFotograf);
-      const kapakPreview = document.getElementById('kapak-fotograf-preview');
-      const kapakArea = document.getElementById('kapak-upload-area');
-      if (ilce.kapakFotograf && kapakPreview && kapakArea) {
-        document.getElementById('kapak-fotograf-img').src = ilce.kapakFotograf;
-        kapakPreview.style.display = '';
-        kapakArea.querySelector('.upload-placeholder').style.display = 'none';
-      } else if (kapakPreview && kapakArea) {
-        kapakPreview.style.display = 'none';
-        kapakArea.querySelector('.upload-placeholder').style.display = '';
-      }
-
-      // Ülke seçimi
-      const ilceUlkeEl = document.getElementById('ilce-ulke');
-      if (ilceUlkeEl) ilceUlkeEl.value = '';
-      const il = iller.find(i => i.id === ilce.ilId);
-      if (il) {
-        if (ilceUlkeEl) ilceUlkeEl.value = il.ulkeId;
-        ilceFiltreIllerDoldur(il.ulkeId, ilce.ilId);
-      }
-
-      document.getElementById('ilce-kaydet-btn').textContent = 'Değişiklikleri Kaydet';
-      document.getElementById('ilce-iptal-btn').style.display = '';
-      document.getElementById('ilce-form').scrollIntoView({ behavior: 'smooth' });
-    };
-
-    document.getElementById('ilce-iptal-btn').addEventListener('click', () => {
-      document.getElementById('ilce-form').reset();
-      document.getElementById('ilce-edit-id').value = '';
-      document.getElementById('ilce-kaydet-btn').textContent = 'İlçe Ekle';
-      document.getElementById('ilce-iptal-btn').style.display = 'none';
-      editorSifirla();
-      storyFotoKaldir();
-      kapakFotoKaldir();
-      icerikFotolariSifirla();
-    });
-
-    document.getElementById('ilce-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = document.getElementById('ilce-kaydet-btn');
-      const editId = document.getElementById('ilce-edit-id').value;
-      const eskiBtn = btn.textContent;
-      btn.disabled = true; btn.textContent = 'Kaydediliyor...';
-
-      try {
-        const durumRadio = document.querySelector('input[name="ilce-durum"]:checked');
-        const data = {
-          ilId: document.getElementById('ilce-il').value,
-          ad: document.getElementById('ilce-ad').value.trim(),
-          durum: durumRadio ? durumRadio.value : 'gezilmedi',
-          aciklama: document.getElementById('ilce-aciklama').value.trim(),
-          fotograf: document.getElementById('ilce-fotograf').value,
-          kapakFotograf: document.getElementById('ilce-kapak-fotograf').value,
-          icerikFotolar: icerikFotolar,
-          haritaEmbed: document.getElementById('ilce-harita').value.trim(),
-          instagram: document.getElementById('ilce-instagram').value.trim()
-        };
-
-        if (editId) {
-          await updateDoc(doc(db, 'ilceler', editId), data);
-          document.getElementById('ilce-edit-id').value = '';
-          document.getElementById('ilce-kaydet-btn').textContent = 'İlçe Ekle';
-          document.getElementById('ilce-iptal-btn').style.display = 'none';
-          goster('ilce-alert', 'İlçe güncellendi!');
-        } else {
-          data.olusturuldu = serverTimestamp();
-          await addDoc(collection(db, 'ilceler'), data);
-          goster('ilce-alert', 'İlçe başarıyla eklendi!');
-        }
-        e.target.reset();
-        editorSifirla();
-        storyFotoKaldir();
-        kapakFotoKaldir();
-        icerikFotolariSifirla();
-        document.getElementById('ilce-edit-id').value = '';
-        await ilceleriYukle();
-      } catch (err) {
-        goster('ilce-alert', 'Hata: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = eskiBtn;
-      }
-    });
-
-    // Filtre
-    document.getElementById('ilce-filtre-il').addEventListener('change', e => {
-      ilceleriYukle(e.target.value);
-    });
-
-    // ===== SELECTLER =====
-    function selectleriDoldur() {
-      // İl formu - ülke select
-      const ilUlkeSelect = document.getElementById('il-ulke');
-      ilUlkeSelect.innerHTML = '<option value="">— Ülke Seç —</option>' +
-        ulkeler.map(u => `<option value="${u.id}">${u.ad}</option>`).join('');
-
-      // İlçe formu - ülke select
-      const ilceUlkeSelect = document.getElementById('ilce-ulke');
-      ilceUlkeSelect.innerHTML = '<option value="">— Ülke Seç —</option>' +
-        ulkeler.map(u => `<option value="${u.id}">${u.ad}</option>`).join('');
-
-      // Filtre - il select
-      const filtreIlSelect = document.getElementById('ilce-filtre-il');
-      filtreIlSelect.innerHTML = '<option value="">— Tümünü Göster —</option>' +
-        iller.map(i => `<option value="${i.id}">${i.ad}</option>`).join('');
-    }
-
-    // İlçe formunda ülke seçilince illeri filtrele
-    document.getElementById('ilce-ulke').addEventListener('change', e => {
-      ilceFiltreIllerDoldur(e.target.value);
-    });
-
-    function ilceFiltreIllerDoldur(ulkeId, seciliIlId = '') {
-      const ilceIlSelect = document.getElementById('ilce-il');
-      const filtrelenmis = iller.filter(i => i.ulkeId === ulkeId);
-      ilceIlSelect.innerHTML = '<option value="">— İl Seç —</option>' +
-        filtrelenmis.map(i => `<option value="${i.id}" ${i.id === seciliIlId ? 'selected' : ''}>${i.ad}</option>`).join('');
-    }
-
-    // ===== HARİTA SEKMESİ (Leaflet + GeoJSON) =====
-    async function adminHaritaYukle() {
-      try {
-        const [ilceSnap, ilSnap, eslesmeSnap, ilceGeo, ilGeo] = await Promise.all([
-          getDocs(collection(db, 'ilceler')),
-          getDocs(collection(db, 'iller')),
-          getDocs(collection(db, 'haritaEslesme')),
-          fetch('./assets/ilce.geojson?v=' + Date.now()).then(r=>r.json()),
-          fetch('./assets/il.geojson?v=' + Date.now()).then(r=>r.json()),
-        ]);
-
-        const illerMapH = {};
-        ilSnap.docs.forEach(d => { illerMapH[d.id] = d.data().ad; });
-
-        const ilcelerH = {}, ilcelerHById = {};
-        ilceSnap.docs.forEach(d => {
-          const data = d.data();
-          const obj = { id:d.id, ad:data.ad, puan: data.puan ?? (data.durum === 'gezildi' ? 5 : data.durum === 'kismen' ? 3 : data.durum === 'gecildi' ? 1 : 0), il:illerMapH[data.ilId]||'' };
-          ilcelerH[aN(data.ad)] = obj;
-          ilcelerHById[d.id] = obj;
-        });
-
-        // featureIndex -> { ilceId, topoAd, topoIl, durum }
-        const eslesmeMap = {};
-        const eslesmeTopoAd = {};
-        const eslesmeTopoIl = {};
-        const eslesmeTopoKendi = {}; // ilceId olmadan kaydedilen durum
-        eslesmeSnap.docs.forEach(d => {
-          const data = d.data();
-          if (data.svgId) {
-            if (data.ilceId) eslesmeMap[data.svgId] = data.ilceId;
-            if (data.topoAd) eslesmeTopoAd[data.svgId] = data.topoAd;
-            if (data.topoIl) eslesmeTopoIl[data.svgId] = data.topoIl;
-            if (data.puan !== undefined) eslesmeTopoKendi[data.svgId] = data.puan;
-            else if (data.durum) eslesmeTopoKendi[data.svgId] = (data.durum==='gezildi'?5:data.durum==='kismen'?3:data.durum==='gecildi'?1:0);
-          }
-        });
-
-        const RENK = {
-          5: '#1a7a3a',
-          4: '#4CAF50',
-          3: '#8BC34A',
-          2: '#FFC107',
-          1: '#FF7043',
-          0: '#f5f0eb'
-        };
-        function puanRenk(p) { return RENK[p] ?? RENK[0]; }
-        function puanOpak(p) { return p === 0 ? 0.6 : 0.85; }
-
-        // İlçe seçim select'ini doldur
-        const eslesmeSelect = document.getElementById('harita-eslesme-select');
-        const ilcelerSirali = [...ilceSnap.docs]
-          .map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-        eslesmeSelect.innerHTML = '<option value="">— Firestore İlçesi Seç —</option>' +
-          ilcelerSirali.map(i => {
-            const ilAd = illerMapH[i.ilId] || '';
-            return `<option value="${i.id}">${i.ad}${ilAd ? ' — ' + ilAd : ''}</option>`;
-          }).join('');
-
-        // "ilceadi_iladi" -> puan reverse map (aynı ada+il kombinasyonlu parçalar için)
-        const adPuanMap = {};
-        Object.entries(eslesmeTopoAd).forEach(([idx, ad]) => {
-          const il   = eslesmeTopoIl[idx] || '';
-          const norm = aN(ad) + '_' + aN(il);
-          const puan = eslesmeTopoKendi[idx] ?? 0;
-          if (puan > 0 && il) adPuanMap[norm] = puan;
-        });
-        Object.entries(eslesmeMap).forEach(([idx, ilceId]) => {
-          const veri = ilcelerHById[ilceId];
-          if (veri && veri.puan > 0) {
-            const il   = eslesmeTopoIl[idx] || '';
-            const norm = aN(veri.ad) + '_' + aN(il);
-            if (il) adPuanMap[norm] = veri.puan;
-          }
-        });
-        // Spinner'ı gizle, harita div'ini göster
-        document.getElementById('admin-harita-yukle').style.display = 'none';
-        // svgId → Firestore doc id haritası (kayıtlar için)
-        const eslesmeDocIdMap = {};
-        eslesmeSnap.docs.forEach(d => {
-          if (d.data().svgId !== undefined) eslesmeDocIdMap[d.data().svgId] = d.id;
-        });
-        const haritaEl = document.getElementById('admin-harita');
-        haritaEl.style.visibility = 'visible';
-        haritaEl.style.borderRadius = '14px';
-        haritaEl.style.overflow = 'hidden';
-
-        const harita = L.map('admin-harita', {
-          zoomControl: true,
-          scrollWheelZoom: true,
-          attributionControl: false,
-          zoomSnap: 0.25,
-          center: [39.0, 35.0],
-          zoom: 5.5,
-          minZoom: 5,
-          maxZoom: 10,
-          maxBounds: [[33.5, 22.0], [44.5, 48.0]],
-          maxBoundsViscosity: 0.85,
-        });
-
-        // Reset (home) butonu
-        const ResetControl = L.Control.extend({
-          options: { position: 'topleft' },
-          onAdd() {
-            const btn = L.DomUtil.create('button', 'leaflet-bar leaflet-control');
-            btn.innerHTML = '⌂';
-            btn.title = 'Türkiye\'ye dön';
-            btn.style.cssText = 'width:30px;height:30px;font-size:1rem;cursor:pointer;background:white;border:none;display:flex;align-items:center;justify-content:center;';
-            L.DomEvent.on(btn, 'click', L.DomEvent.stopPropagation);
-            L.DomEvent.on(btn, 'click', L.DomEvent.preventDefault);
-            L.DomEvent.on(btn, 'click', () => harita.setView([39.0, 35.0], 5.5));
-            return btn;
-          }
-        });
-        new ResetControl().addTo(harita);
-
-        let seciliLayer = null;
-        let seciliIdx = null;
-
-        const adminTooltip = document.createElement('div');
-        adminTooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-family:Inter,sans-serif;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
-        document.body.appendChild(adminTooltip);
-
-        const ilceKatman = L.geoJSON(ilceGeo, {
-          style: (feature) => {
-            const idx    = String(ilceGeo.features.indexOf(feature));
-            const ilceId = eslesmeMap[idx];
-            const veri   = ilceId ? ilcelerHById[ilceId] : null;
-            const topoAd = eslesmeTopoAd[idx] || '';
-            const topoIl = eslesmeTopoIl[idx] || '';
-            const normKey = aN(topoAd) + '_' + aN(topoIl);
-            const kayitliMi = ilceId || eslesmeTopoKendi[idx] !== undefined || (topoAd && topoIl);
-            const puan   = veri ? veri.puan
-                         : (eslesmeTopoKendi[idx] !== undefined ? eslesmeTopoKendi[idx]
-                         : (topoAd && topoIl ? (adPuanMap[normKey] ?? 0) : 0));
-            const fillColor = puan > 0 ? puanRenk(puan) : kayitliMi ? '#ffffff' : '#d8d4ce';
-            const fillOpacity = puan > 0 ? 0.85 : kayitliMi ? 0.9 : 0.55;
-            return {
-              fillColor,
-              fillOpacity,
-              color:       '#b8a898',
-              weight:      1,
-              opacity:     1,
-            };
-          },
-          onEachFeature: (feature, layer) => {
-            const idx    = String(ilceGeo.features.indexOf(feature));
-            const ilceId = eslesmeMap[idx];
-            const veri   = ilceId ? ilcelerHById[ilceId] : null;
-            const durum  = veri ? veri.durum : 'gezilmedi';
-            const ad     = veri ? veri.ad : (eslesmeTopoAd[idx] || '');
-            const il     = veri ? veri.il : (eslesmeTopoIl[idx] || '');
-
-            layer.on({
-              mouseover(e) {
-                if (layer !== seciliLayer) e.target.setStyle({ weight:1.5, fillOpacity:0.95, color:'#9B6240' });
-                e.target.bringToFront();
-                const ttIlceId = eslesmeMap[idx];
-                const ttVeri   = ttIlceId ? ilcelerHById[ttIlceId] : null;
-                const ttPuan   = ttVeri ? ttVeri.puan : (eslesmeTopoKendi[idx] ?? 0);
-                const ttAd     = ttVeri ? ttVeri.ad : (eslesmeTopoAd[idx] || '');
-                const ttIl     = ttVeri ? ttVeri.il : (eslesmeTopoIl[idx] || '');
-                if (ttAd) {
-                  adminTooltip.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(ttPuan)};margin-right:6px;vertical-align:middle;"></span>${ttAd}${ttIl?`<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${ttIl}</span>`:''}`;
-                  adminTooltip.style.display='block';
-                } else {
-                  adminTooltip.style.display='none';
-                }
-              },
-              mouseout(e) {
-                if (layer !== seciliLayer) ilceKatman.resetStyle(e.target);
-                adminTooltip.style.display='none';
-              },
-              mousemove(e) {
-                adminTooltip.style.left=(e.originalEvent.clientX+14)+'px';
-                adminTooltip.style.top=(e.originalEvent.clientY-10)+'px';
-              },
-              click() {
-                if (seciliLayer) ilceKatman.resetStyle(seciliLayer);
-                seciliLayer = layer;
-                seciliIdx   = idx;
-                layer.setStyle({ weight:2.5, color:'#9B6240', fillOpacity:0.95 });
-
-                const guncelIlceId = eslesmeMap[idx];
-                const guncelVeri   = guncelIlceId ? ilcelerHById[guncelIlceId] : null;
-                const guncelPuan   = guncelVeri ? guncelVeri.puan : (eslesmeTopoKendi[idx] ?? 0);
-                const guncelAd     = guncelVeri ? guncelVeri.ad : (eslesmeTopoAd[idx] || '');
-                let   guncelIl     = guncelVeri ? guncelVeri.il : (eslesmeTopoIl[idx] || '');
-
-                // İl boşsa en yakın kayıtlı feature'ın ilini otomatik doldur
-                if (!guncelIl) {
-                  const feat = ilceGeo.features[parseInt(idx)];
-                  const fc = feat.geometry.type === 'Polygon'
-                    ? feat.geometry.coordinates[0]
-                    : feat.geometry.coordinates[0][0];
-                  const cLon = fc.reduce((a,b)=>a+b[0],0)/fc.length;
-                  const cLat = fc.reduce((a,b)=>a+b[1],0)/fc.length;
-                  let minDist = Infinity;
-                  ilceGeo.features.forEach((f, fi) => {
-                    const fIl = eslesmeTopoIl[String(fi)] || '';
-                    if (!fIl) return;
-                    const rc = f.geometry.type === 'Polygon'
-                      ? f.geometry.coordinates[0]
-                      : f.geometry.coordinates[0][0];
-                    const fLon = rc.reduce((a,b)=>a+b[0],0)/rc.length;
-                    const fLat = rc.reduce((a,b)=>a+b[1],0)/rc.length;
-                    const d = (cLon-fLon)**2 + (cLat-fLat)**2;
-                    if (d < minDist) { minDist = d; guncelIl = fIl; }
-                  });
-                }
-
-                document.getElementById('harita-topo-ad-input').value = guncelAd;
-                document.getElementById('harita-topo-il-input').value = guncelIl;
-                document.getElementById('harita-secim-panel').style.display = '';
-                document.getElementById('harita-kaydet-alert').innerHTML = '';
-                document.getElementById('harita-feature-idx').textContent = `#${idx}`;
-                document.getElementById('harita-eslesme-select').value = guncelIlceId || '';
-                document.getElementById('harita-puan-select').value    = guncelPuan;
-              }
-            });
-          }
-        }).addTo(harita);
-
-        // İl sınırları — ilçe katmanının üstüne ekle
-        const ilSinirKatman = L.geoJSON(ilGeo, {
-          style: () => ({
-            fillColor: 'transparent',
-            fillOpacity: 0,
-            color: '#6b4423',
-            weight: 2,
-            opacity: 1,
-          }),
-          interactive: false,
-        }).addTo(harita);
-        ilSinirKatman.bringToFront();
-        harita.on('zoomend moveend', () => ilSinirKatman.bringToFront());
-        harita.invalidateSize();
-        setTimeout(() => {
-          harita.invalidateSize();
-          harita.setView([39.0, 35.0], 5.5);
-        }, 400);
-
-        // ===== KAYDET =====
-        document.getElementById('harita-kaydet-btn').onclick = async () => {
-          const ilceId  = document.getElementById('harita-eslesme-select').value;
-          const puan    = parseInt(document.getElementById('harita-puan-select').value);
-          const topoAd  = document.getElementById('harita-topo-ad-input').value.trim();
-          const topoIl  = document.getElementById('harita-topo-il-input').value.trim();
-          const alertEl = document.getElementById('harita-kaydet-alert');
-
-          if (!topoAd) { alertEl.innerHTML='<div class="alert alert-error">Lütfen ilçe adını yaz.</div>'; return; }
-
-          const btn = document.getElementById('harita-kaydet-btn');
-          btn.disabled=true; btn.textContent='Kaydediliyor...';
-          try {
-            // 1) Firestore ilçesi varsa puan güncelle
-            if (ilceId) {
-              await updateDoc(doc(db,'ilceler',ilceId),{ puan });
-            }
-
-            // 2) Eşleştirme kaydet
-            const kayitData = { svgId: seciliIdx, topoAd, topoIl, puan };
-            if (ilceId) kayitData.ilceId = ilceId;
-
-            const mevcutDocId = eslesmeDocIdMap[seciliIdx];
-            if (mevcutDocId) {
-              await updateDoc(doc(db,'haritaEslesme', mevcutDocId), kayitData);
-            } else {
-              const yeniDoc = await addDoc(collection(db,'haritaEslesme'), kayitData);
-              eslesmeDocIdMap[seciliIdx] = yeniDoc.id;
-            }
-
-            // 3) Local map güncelle
-            eslesmeTopoAd[seciliIdx]    = topoAd;
-            eslesmeTopoIl[seciliIdx]    = topoIl;
-            eslesmeTopoKendi[seciliIdx] = puan;
-            if (ilceId) {
-              eslesmeMap[seciliIdx] = ilceId;
-              if (ilcelerHById[ilceId]) ilcelerHById[ilceId].puan = puan;
-            }
-            // adPuanMap'i de güncelle — aynı ad+il'e sahip diğer parçalar hemen renklensin
-            const normKey = aN(topoAd) + '_' + aN(topoIl);
-            if (topoAd && topoIl && puan > 0) adPuanMap[normKey] = puan;
-
-            // 4) Haritada aynı ad+il'e sahip TÜM parçaları güncelle
-            ilceKatman.eachLayer(layer => {
-              const lIdx = String(ilceGeo.features.indexOf(layer.feature));
-              if (lIdx === seciliIdx) return; // zaten güncellendi
-              const lAd  = eslesmeTopoAd[lIdx] || '';
-              const lIl  = eslesmeTopoIl[lIdx] || '';
-              if (aN(lAd) === aN(topoAd) && aN(lIl) === aN(topoIl)) {
-                layer.setStyle({ fillColor: puanRenk(puan), fillOpacity: puanOpak(puan), color:'#b8a898', weight:0.5 });
-              }
-            });
-
-            // 5) Seçili katmanı güncelle
-            if (seciliLayer) {
-              seciliLayer.setStyle({ fillColor: puanRenk(puan), fillOpacity: puanOpak(puan), color:'#b8a898', weight:0.5 });
-              seciliLayer = null;
-            }
-
-            alertEl.innerHTML='<div class="alert alert-success">✅ Kaydedildi! Başka bir parçaya tıkla veya paneli kapat.</div>';
-            // Panel açık kalır — ada/çok parçalı ilçeler için aynı ayarı hızlıca tekrar kullanabilirsin
-          } catch(err) {
-            alertEl.innerHTML=`<div class="alert alert-error">Hata: ${err.message}</div>`;
-          } finally {
-            btn.disabled=false; btn.textContent='Kaydet';
-          }
-        };
-
-        document.getElementById('harita-iptal-btn').onclick = () => {
-          if (seciliLayer) { ilceKatman.resetStyle(seciliLayer); seciliLayer=null; }
-          document.getElementById('harita-secim-panel').style.display='none';
-          document.getElementById('harita-feature-idx').textContent = '';
-        };
-
-      } catch(err) {
-        console.error(err);
-        document.getElementById('admin-harita-yukle').innerHTML=
-          `<div class="empty-state"><p>Harita yüklenemedi: ${err.message}</p></div>`;
-      }
-    }
-    function aN(ad) {
-      return (ad||'').toLowerCase()
-        .replace(/\s*\(.*?\)\s*/g,'')
-        .replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ş/g,'s')
-        .replace(/ç/g,'c').replace(/ö/g,'o').replace(/ü/g,'u')
-        .trim();
-    }
-
-    // ===== HARİTA ÜLKE GEÇİŞİ =====
-    let srbAdminYuklendi = false;
-    let trAdminYuklendi  = false;
-
-    window.haritaUlkeSec = function(ulke) {
-      document.getElementById('harita-panel-tr').style.display  = ulke === 'tr'  ? '' : 'none';
-      document.getElementById('harita-panel-srb').style.display = ulke === 'srb' ? '' : 'none';
-      document.getElementById('harita-ulke-tr').className  = 'btn btn-sm harita-ulke-btn' + (ulke==='tr'  ? ' btn-primary'   : ' btn-secondary');
-      document.getElementById('harita-ulke-srb').className = 'btn btn-sm harita-ulke-btn' + (ulke==='srb' ? ' btn-primary'   : ' btn-secondary');
-      if (ulke === 'srb' && !srbAdminYuklendi) {
-        srbAdminYuklendi = true;
-        setTimeout(() => srbAdminHaritaYukle(), 50);
-      } else if (ulke === 'tr' && !trAdminYuklendi) {
-        trAdminYuklendi = true;
-        // Türkiye haritası tab açılınca zaten yükleniyor
-        setTimeout(() => { if (window._adminTrHarita) window._adminTrHarita.invalidateSize(); }, 100);
-      }
-    };
-
-    // Türkiye haritası tab açılınca yükle
-    document.querySelectorAll('.admin-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.tab === 'harita' && !trAdminYuklendi) {
-          trAdminYuklendi = true;
-          setTimeout(() => adminHaritaYukle(), 50);
-        }
-      });
-    });
-
-    async function srbAdminHaritaYukle() {
-      try {
-        const [eslesmeSnap, opstineGeo, okruziGeo] = await Promise.all([
-          getDocs(collection(db, 'srbHaritaEslesme')),
-          fetch('./assets/srbija-opstine.geojson').then(r => r.json()),
-          fetch('./assets/srbija-okruzi.geojson').then(r => r.json()),
-        ]);
-
-        const srbEslesme     = {};
-        const srbTopoAd      = {};
-        const srbTopoOkrug   = {};
-        const srbDocIdMap    = {};
-        eslesmeSnap.docs.forEach(d => {
-          const data = d.data();
-          if (data.svgId !== undefined) {
-            srbEslesme[data.svgId]   = data.puan ?? 0;
-            srbTopoAd[data.svgId]    = data.topoAd || '';
-            srbTopoOkrug[data.svgId] = data.topoOkrug || '';
-            srbDocIdMap[data.svgId]  = d.id;
-          }
-        });
-
-        const RENK = {5:'#1a7a3a',4:'#4CAF50',3:'#8BC34A',2:'#FFC107',1:'#FF7043',0:'#ffffff'};
-        function srbRenk(p)    { return RENK[p] ?? RENK[0]; }
-        function srbFill(p,k)  { return p>0 ? srbRenk(p) : k ? '#ffffff' : '#d8d4ce'; }
-        function srbOpak(p,k)  { return p>0 ? 0.85 : k ? 0.9 : 0.55; }
-
-        document.getElementById('srb-admin-yukle').style.display = 'none';
-        const srbEl = document.getElementById('srb-admin-harita');
-        srbEl.style.visibility = 'visible';
-
-        const srbHarita = L.map('srb-admin-harita', {
-          zoomControl: true, scrollWheelZoom: true, attributionControl: false, zoomSnap: 0.25,
-          center: [44.0, 21.0], zoom: 6.5, minZoom: 6, maxZoom: 11,
-          maxBounds: [[41.5,17.5],[46.5,24.5]], maxBoundsViscosity: 0.85,
-        });
-
-        const SrbReset = L.Control.extend({
-          options: { position: 'topleft' },
-          onAdd() {
-            const btn = L.DomUtil.create('button','leaflet-bar leaflet-control');
-            btn.innerHTML='⌂'; btn.title="Sırbistan'a dön";
-            btn.style.cssText='width:30px;height:30px;font-size:1rem;cursor:pointer;background:white;border:none;display:flex;align-items:center;justify-content:center;';
-            L.DomEvent.on(btn,'click',L.DomEvent.stopPropagation);
-            L.DomEvent.on(btn,'click',L.DomEvent.preventDefault);
-            L.DomEvent.on(btn,'click',()=>srbHarita.setView([44.0,21.0],6.5));
-            return btn;
-          }
-        });
-        new SrbReset().addTo(srbHarita);
-
-        const srbAdminTooltip = document.createElement('div');
-        srbAdminTooltip.style.cssText='position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-family:Inter,sans-serif;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
-        document.body.appendChild(srbAdminTooltip);
-
-        let srbSeciliLayer = null, srbSeciliIdx = null;
-
-        const opstineKatman = L.geoJSON(opstineGeo, {
-          style: (feature) => {
-            const idx = String(opstineGeo.features.indexOf(feature));
-            const p = srbEslesme[idx] ?? 0, k = srbEslesme[idx] !== undefined;
-            return { fillColor: srbFill(p,k), fillOpacity: srbOpak(p,k), color:'#b8a898', weight:0.5, opacity:1 };
-          },
-          onEachFeature: (feature, layer) => {
-            const idx = String(opstineGeo.features.indexOf(feature));
-            layer.on({
-              mouseover(e) {
-                if (layer !== srbSeciliLayer) e.target.setStyle({ weight:1.5, fillOpacity:0.95, color:'#9B6240' });
-                e.target.bringToFront();
-                const p = srbEslesme[idx] ?? 0, k = srbEslesme[idx] !== undefined;
-                const ad = srbTopoAd[idx] || feature.properties.NAME_2 || '';
-                const okrug = srbTopoOkrug[idx] || feature.properties.NAME_1 || '';
-                if (ad) {
-                  srbAdminTooltip.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${srbFill(p,k)};margin-right:6px;vertical-align:middle;border:1px solid #ccc;"></span>${ad}<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${okrug}</span>`;
-                  srbAdminTooltip.style.display='block';
-                }
-              },
-              mouseout(e) {
-                if (layer !== srbSeciliLayer) opstineKatman.resetStyle(e.target);
-                srbAdminTooltip.style.display='none';
-              },
-              mousemove(e) {
-                srbAdminTooltip.style.left=(e.originalEvent.clientX+14)+'px';
-                srbAdminTooltip.style.top=(e.originalEvent.clientY-10)+'px';
-              },
-              click() {
-                if (srbSeciliLayer) opstineKatman.resetStyle(srbSeciliLayer);
-                srbSeciliLayer = layer; srbSeciliIdx = idx;
-                layer.setStyle({ weight:2.5, color:'#9B6240', fillOpacity:0.95 });
-
-                const mevcutAd    = srbTopoAd[idx]    || feature.properties.NAME_2 || '';
-                const mevcutOkrug = srbTopoOkrug[idx] || feature.properties.NAME_1 || '';
-                const mevcutPuan  = srbEslesme[idx]   ?? 0;
-
-                // Okrug boşsa en yakın komşudan doldur
-                let okrugDoldur = mevcutOkrug;
-                if (!okrugDoldur) {
-                  const fc = feature.geometry.type === 'Polygon'
-                    ? feature.geometry.coordinates[0]
-                    : feature.geometry.coordinates[0][0];
-                  const cLon = fc.reduce((a,b)=>a+b[0],0)/fc.length;
-                  const cLat = fc.reduce((a,b)=>a+b[1],0)/fc.length;
-                  let minD = Infinity;
-                  opstineGeo.features.forEach((f,fi) => {
-                    const fOkrug = srbTopoOkrug[String(fi)] || f.properties.NAME_1 || '';
-                    if (!fOkrug) return;
-                    const rc = f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
-                    const fLon = rc.reduce((a,b)=>a+b[0],0)/rc.length;
-                    const fLat = rc.reduce((a,b)=>a+b[1],0)/rc.length;
-                    const d = (cLon-fLon)**2+(cLat-fLat)**2;
-                    if (d < minD) { minD=d; okrugDoldur=fOkrug; }
-                  });
-                }
-
-                document.getElementById('srb-topo-ad-input').value    = mevcutAd;
-                document.getElementById('srb-topo-okrug-input').value  = okrugDoldur;
-                document.getElementById('srb-puan-select').value       = mevcutPuan;
-                document.getElementById('srb-secim-panel').style.display = '';
-                document.getElementById('srb-kaydet-alert').innerHTML  = '';
-                document.getElementById('srb-feature-idx').textContent = `#${idx}`;
-              }
-            });
-          }
-        }).addTo(srbHarita);
-
-        // Okrug sınırları
-        const okrugKatman = L.geoJSON(okruziGeo, {
-          style: ()=>({ fillColor:'transparent', fillOpacity:0, color:'#6b4423', weight:2, opacity:1 }),
-          interactive: false,
-        }).addTo(srbHarita);
-        okrugKatman.bringToFront();
-        srbHarita.on('zoomend moveend', ()=>okrugKatman.bringToFront());
-        srbHarita.invalidateSize();
-        setTimeout(()=>{ srbHarita.invalidateSize(); srbHarita.setView([44.0,21.0],6.5); },400);
-
-        // Kaydet
-        document.getElementById('srb-kaydet-btn').onclick = async () => {
-          const puan     = parseInt(document.getElementById('srb-puan-select').value);
-          const topoAd   = document.getElementById('srb-topo-ad-input').value.trim();
-          const topoOkrug= document.getElementById('srb-topo-okrug-input').value.trim();
-          const alertEl  = document.getElementById('srb-kaydet-alert');
-          if (!topoAd) { alertEl.innerHTML='<div class="alert alert-error">Lütfen belediye adını yaz.</div>'; return; }
-
-          const btn = document.getElementById('srb-kaydet-btn');
-          btn.disabled=true; btn.textContent='Kaydediliyor...';
-          try {
-            const kayitData = { svgId: srbSeciliIdx, topoAd, topoOkrug, puan };
-            const mevcutId  = srbDocIdMap[srbSeciliIdx];
-            if (mevcutId) {
-              await updateDoc(doc(db,'srbHaritaEslesme',mevcutId), kayitData);
-            } else {
-              const yeni = await addDoc(collection(db,'srbHaritaEslesme'), kayitData);
-              srbDocIdMap[srbSeciliIdx] = yeni.id;
-            }
-            // Local güncelle
-            srbEslesme[srbSeciliIdx]   = puan;
-            srbTopoAd[srbSeciliIdx]    = topoAd;
-            srbTopoOkrug[srbSeciliIdx] = topoOkrug;
-            if (srbSeciliLayer) {
-              srbSeciliLayer.setStyle({ fillColor:srbFill(puan,true), fillOpacity:srbOpak(puan,true), color:'#b8a898', weight:0.5 });
-              srbSeciliLayer = null;
-            }
-            alertEl.innerHTML='<div class="alert alert-success">✅ Kaydedildi! Başka bir belediyeye tıkla veya paneli kapat.</div>';
-          } catch(err) {
-            alertEl.innerHTML=`<div class="alert alert-error">Hata: ${err.message}</div>`;
-          } finally {
-            btn.disabled=false; btn.textContent='Kaydet';
-          }
-        };
-
-        document.getElementById('srb-iptal-btn').onclick = () => {
-          if (srbSeciliLayer) { opstineKatman.resetStyle(srbSeciliLayer); srbSeciliLayer=null; }
-          document.getElementById('srb-secim-panel').style.display='none';
-          document.getElementById('srb-feature-idx').textContent='';
-        };
-
-      } catch(err) {
-        console.error('Sırbistan admin harita hatası:', err);
-        document.getElementById('srb-admin-yukle').innerHTML=
-          `<div class="empty-state"><p>Harita yüklenemedi: ${err.message}</p></div>`;
-      }
-    }
-
-  </script>
+  <script type="module" src="./js/admin/admin.js"></script>
 
 </body>
 </html>
-
-
-
