@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://gezginbirbaykus-wq.github.io/gezginbirbaykus/</loc>
+    <loc>https://gezginbirbaykus-wq.github.io/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://gezginbirbaykus-wq.github.io/gezginbirbaykus/index.html</loc>
+    <loc>https://gezginbirbaykus-wq.github.io/index.html</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://gezginbirbaykus-wq.github.io/admin.html</loc>
+    <changefreq>never</changefreq>
+    <priority>0.1</priority>
   </url>
 </urlset>
