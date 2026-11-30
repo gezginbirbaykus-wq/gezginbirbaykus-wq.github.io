@@ -1307,7 +1307,7 @@ img { max-width: 100%; display: block; }
 .arama-wrap {
   position: relative;
   flex-shrink: 0;
-  width: 280px;
+  width: 200px;
 }
 
 .arama-wrap input {
