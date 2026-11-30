@@ -23,8 +23,8 @@ export async function haritaSrbYukle() {
   try {
     const [eslesmeEntities, opstineGeo, okruziGeo] = await Promise.all([
       container.harita.get().execute('SRB'),
-      fetch('./assets/srbija-opstine.geojson').then(r => r.json()),
-      fetch('./assets/srbija-okruzi.geojson').then(r => r.json()),
+      fetch('./assets/srbija-opstine.geojson').then(r => { if (!r.ok) throw new Error(`srbija-opstine.geojson fetch failed: ${r.status}`); return r.json(); }),
+      fetch('./assets/srbija-okruzi.geojson').then(r => { if (!r.ok) throw new Error(`srbija-okruzi.geojson fetch failed: ${r.status}`); return r.json(); }),
     ]);
 
     // Eşleşme verileri: svgId → { puan, topoAd, topoOkrug }

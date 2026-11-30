@@ -45,8 +45,8 @@ export async function haritaTrYukle() {
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
       container.harita.get().execute('TR'),
-      fetch('./assets/ilce.geojson?v=2').then(r => r.json()),
-      fetch('./assets/il.geojson?v=2').then(r => r.json()),
+      fetch('./assets/ilce.geojson?v=2').then(r => { if (!r.ok) throw new Error(`ilce.geojson fetch failed: ${r.status}`); return r.json(); }),
+      fetch('./assets/il.geojson?v=2').then(r => { if (!r.ok) throw new Error(`il.geojson fetch failed: ${r.status}`); return r.json(); }),
     ]);
 
     // Entity'leri plain object'e çevir
