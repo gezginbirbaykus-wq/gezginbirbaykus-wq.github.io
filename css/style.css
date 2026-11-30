@@ -88,6 +88,12 @@ img { max-width: 100%; display: block; }
   align-items: center;
 }
 
+/* Admin sayfasında logo sola, toggle sağa */
+.header-inner-admin {
+  display: flex;
+  justify-content: space-between;
+}
+
 .logo-area {
   display: flex;
   align-items: center;

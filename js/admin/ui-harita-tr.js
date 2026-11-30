@@ -180,17 +180,15 @@ export async function adminTrHaritaYukle() {
       const puan   = parseInt(document.getElementById('harita-puan-select').value);
       const alertEl = document.getElementById('harita-kaydet-alert');
 
-      if (!ilceId) { alertEl.innerHTML = '<div class="alert alert-error">Lütfen bir ilçe seç.</div>'; return; }
-
       const btn = document.getElementById('harita-kaydet-btn');
       btn.disabled = true; btn.textContent = 'Kaydediliyor...';
 
       try {
-        // Sadece ilçe puanını güncelle
-        await container.ilce.update().execute(ilceId, { puan });
+        // İlçe seçildiyse puanını güncelle
+        if (ilceId) await container.ilce.update().execute(ilceId, { puan });
 
-        // Yerel cache güncelle
-        puanMap[seciliKey] = { puan, ilceId };
+        // İlçe seçilmese bile puanı yerel cache'e yaz (harita rengi için)
+        puanMap[seciliKey] = { puan, ilceId: ilceId || null };
         if (ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan;
 
         // Haritada rengi güncelle
