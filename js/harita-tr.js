@@ -24,10 +24,9 @@ export async function haritaTrYukle() {
   if (!yukleEl || !haritaEl) return;
 
   try {
-    const [ilcelerEntities, illerEntities, eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
+    const [ilcelerEntities, illerEntities, ilceGeo, ilGeo] = await Promise.all([
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
-      container.harita.get().execute('TR'),
       fetch('./assets/ilce.geojson?v=2').then(r => { if (!r.ok) throw new Error(`ilce.geojson: ${r.status}`); return r.json(); }),
       fetch('./assets/il.geojson?v=2').then(r => { if (!r.ok) throw new Error(`il.geojson: ${r.status}`); return r.json(); }),
     ]);
@@ -43,19 +42,6 @@ export async function haritaTrYukle() {
         const ilAd = illerMap[e.ilId] || '';
         const key  = hn(e.ad) + '_' + hn(ilAd);
         ilcePuanMap[key] = { puan, id: e.id, ad: e.ad, il: ilAd };
-      }
-    });
-
-    // haritaEslesme: topoAd + topoIl → puan (isim bazlı, svgId yok sayılır)
-    eslesmeEntities.forEach(e => {
-      if (!e.topoAd || !e.topoIl) return;
-      const puan = e.puan ?? 0;
-      if (puan > 0) {
-        const key = hn(e.topoAd) + '_' + hn(e.topoIl);
-        // Firestore ilçe kaydı varsa onu tercih et, yoksa eslesme puanını al
-        if (!ilcePuanMap[key]) {
-          ilcePuanMap[key] = { puan, id: null, ad: e.topoAd, il: e.topoIl };
-        }
       }
     });
 

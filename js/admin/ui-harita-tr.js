@@ -22,10 +22,9 @@ export async function adminTrHaritaYukle() {
   if (!yukleEl || !haritaEl) return;
 
   try {
-    const [ilceEntities, ilEntities, eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
+    const [ilceEntities, ilEntities, ilceGeo, ilGeo] = await Promise.all([
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
-      container.harita.get().execute('TR'),
       fetch('./assets/ilce.geojson?v=2').then(r => r.json()),
       fetch('./assets/il.geojson?v=2').then(r => r.json()),
     ]);
@@ -41,29 +40,13 @@ export async function adminTrHaritaYukle() {
       ilcelerById[e.id] = { id: e.id, ad: e.ad, puan, il: illerMap[e.ilId] || '' };
     });
 
-    // "ilce_hn_il_hn" → { puan, ilceId, docId }
+    // "ilce_norm_il_norm" → { puan, ilceId }  — sadece ilceler koleksiyonundan
     const puanMap = {};
-
-    // Önce Firestore ilçe puanlarını yükle
     ilceEntities.forEach(e => {
       const puan = e.puan ?? (e.durum === 'gezildi' ? 5 : e.durum === 'kismen' ? 3 : e.durum === 'gecildi' ? 1 : 0);
       const ilAd = illerMap[e.ilId] || '';
       const key  = normalizeAd(e.ad) + '_' + normalizeAd(ilAd);
-      puanMap[key] = { puan, ilceId: e.id, docId: null };
-    });
-
-    // Sonra haritaEslesme'den topoAd+topoIl bazlı puanları ekle/güncelle
-    eslesmeEntities.forEach(e => {
-      if (!e.topoAd || !e.topoIl) return;
-      const key  = normalizeAd(e.topoAd) + '_' + normalizeAd(e.topoIl);
-      const puan = e.puan ?? 0;
-      if (!puanMap[key]) puanMap[key] = { puan, ilceId: e.ilceId || null, docId: e.docId };
-      else {
-        // docId'yi güncelle, puanı haritaEslesme'den al (daha spesifik)
-        puanMap[key].docId = e.docId;
-        if (puan > 0) puanMap[key].puan = puan;
-        if (e.ilceId) puanMap[key].ilceId = e.ilceId;
-      }
+      puanMap[key] = { puan, ilceId: e.id };
     });
 
     // İlçe seç selectini doldur
@@ -155,11 +138,9 @@ export async function adminTrHaritaYukle() {
             const puan   = kayit?.puan ?? 0;
             const ilceId = kayit?.ilceId || '';
 
-            document.getElementById('harita-topo-ad-input').value = propAd;
-            document.getElementById('harita-topo-il-input').value = propIl;
             document.getElementById('harita-secim-panel').style.display = '';
             document.getElementById('harita-kaydet-alert').innerHTML = '';
-            document.getElementById('harita-feature-idx').textContent = key;
+            document.getElementById('harita-feature-idx').textContent = `${propAd} / ${propIl}`;
             document.getElementById('harita-eslesme-select').value = ilceId;
             document.getElementById('harita-puan-select').value    = puan;
           },
@@ -182,35 +163,26 @@ export async function adminTrHaritaYukle() {
 
       const ilceId = document.getElementById('harita-eslesme-select').value;
       const puan   = parseInt(document.getElementById('harita-puan-select').value);
-      const topoAd = document.getElementById('harita-topo-ad-input').value.trim();
-      const topoIl = document.getElementById('harita-topo-il-input').value.trim();
       const alertEl = document.getElementById('harita-kaydet-alert');
 
-      if (!topoAd || !topoIl) { alertEl.innerHTML = '<div class="alert alert-error">İlçe ve il adı gerekli.</div>'; return; }
+      if (!ilceId) { alertEl.innerHTML = '<div class="alert alert-error">Lütfen bir ilçe seç.</div>'; return; }
 
       const btn = document.getElementById('harita-kaydet-btn');
       btn.disabled = true; btn.textContent = 'Kaydediliyor...';
 
       try {
-        // Firestore ilçe puanını güncelle
-        if (ilceId) await container.ilce.update().execute(ilceId, { puan });
-
-        // haritaEslesme kaydını güncelle (topoAd+topoIl bazlı)
-        const mevcut = puanMap[seciliKey];
-        const kayitData = { topoAd, topoIl, puan, ulke: 'TR' };
-        if (ilceId) kayitData.ilceId = ilceId;
-
-        const yeniDocId = await container.harita.save().execute(mevcut?.docId ?? null, kayitData);
+        // Sadece ilçe puanını güncelle
+        await container.ilce.update().execute(ilceId, { puan });
 
         // Yerel cache güncelle
-        puanMap[seciliKey] = { puan, ilceId: ilceId || null, docId: yeniDocId };
-        if (ilceId && ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan;
+        puanMap[seciliKey] = { puan, ilceId };
+        if (ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan;
 
-        // Haritada ilçenin rengini güncelle
+        // Haritada rengi güncelle
         ilceKatman.eachLayer(l => {
           if (!l.feature) return;
-          const lAd = l.feature.properties?.ilce_adi || '';
-          const lIl = l.feature.properties?.il_adi   || '';
+          const lAd  = l.feature.properties?.ilce_adi || '';
+          const lIl  = l.feature.properties?.il_adi   || '';
           const lKey = normalizeAd(lAd) + '_' + normalizeAd(lIl);
           if (lKey === seciliKey) {
             l.setStyle({ fillColor: fillColor(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 1 });
