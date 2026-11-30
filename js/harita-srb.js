@@ -61,9 +61,8 @@ export async function haritaSrbYukle() {
     bar('srb-bar-p1', (sayilar[1] / TOPLAM * 100).toFixed(2) + '%');
 
     // Harita render
-    yukleEl.style.display  = 'none';
-    srbEl.style.display    = '';
-    srbEl.style.background = '#e8f0f5';
+    yukleEl.style.display     = 'none';
+    srbEl.style.visibility    = 'visible';
 
     const L         = window.L;
     const srbHarita = L.map('srb-leaflet', {
@@ -156,8 +155,8 @@ export async function haritaSrbYukle() {
     srbHarita.on('zoomend moveend', () => okrugKatman.bringToFront());
     setTimeout(() => {
       srbHarita.invalidateSize();
-      srbHarita.fitBounds([[41.8, 18.8], [46.2, 23.0]], { padding: [10, 10] });
-    }, 100);
+      srbHarita.fitBounds([[41.8, 18.8], [46.2, 23.0]], { padding: [20, 20] });
+    }, 300);
 
   } catch (err) {
     console.error('Sırbistan harita hatası:', err);

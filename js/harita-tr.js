@@ -157,9 +157,9 @@ export async function haritaTrYukle() {
     bar('bar-p1', (sayilar[1] / T * 100).toFixed(2) + '%');
 
     // Harita render
-    yukleEl.style.display  = 'none';
-    haritaEl.style.display = '';
-    haritaEl.style.background = '#e8f0f5';
+    yukleEl.style.display      = 'none';
+    haritaEl.style.visibility  = 'visible';
+    haritaEl.style.background  = '#e8f0f5';
 
     const L      = window.L;
     const harita = L.map('h-leaflet', {
@@ -298,12 +298,12 @@ export async function haritaTrYukle() {
     ilSinirKatman.bringToFront();
     harita.on('zoomend moveend', () => ilSinirKatman.bringToFront());
 
-    // Harita div display:none'dan geldiği için boyutu yeniden hesapla
-    // ve Türkiye sınırlarına tam sığdır
+    // Harita div visibility:hidden'dan geldiği için boyutu doğru hesaplanır
+    // fitBounds ile Türkiye sınırlarına tam sığdır
     setTimeout(() => {
       harita.invalidateSize();
-      harita.fitBounds([[35.8, 25.6], [42.1, 44.8]], { padding: [10, 10] });
-    }, 100);
+      harita.fitBounds([[35.8, 25.6], [42.1, 44.8]], { padding: [20, 20] });
+    }, 300);
 
   } catch (err) {
     console.error('Türkiye harita hatası:', err);

@@ -1101,6 +1101,14 @@ img { max-width: 100%; display: block; }
   position: relative;
   overflow: hidden;
 }
+
+/* Leaflet harita container — taşmayı kesinlikle engeller */
+#h-leaflet,
+#srb-leaflet {
+  contain: strict;
+  overflow: hidden !important;
+  border-radius: 16px;
+}
 .akordeon-ulke {
   border: 1px solid var(--border);
   border-radius: 16px;
