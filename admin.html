@@ -381,20 +381,19 @@
           <div class="admin-card">
             <h3>İlçe Haritası Düzenleyici</h3>
             <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">
-              Haritada bir ilçeye tıkla → isim yaz → puan ver → kaydet.
+              Haritada bir ilçeye tıkla → ilçeyi seç → puan ver → kaydet.
             </p>
 
             <!-- Seçilen ilçe paneli -->
             <div id="harita-secim-panel" style="display:none;background:var(--bg);border:1.5px solid var(--brown-40);border-radius:12px;padding:16px 18px;margin-bottom:16px;">
-              <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
-                <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px;">
-                  <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);">Haritada Seçilen — <span id="harita-feature-idx" style="font-family:monospace;opacity:0.6;"></span></div>
-                  <input id="harita-topo-ad-input" type="text" placeholder="İlçe adı (Derecik)"  style="width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'Sanchez',serif;font-style:italic;color:var(--brown);background:var(--bg-card);box-sizing:border-box;" />
-                  <input id="harita-topo-il-input" type="text" placeholder="İl adı (Hakkari)"    style="width:100%;padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.82rem;color:var(--text-muted);background:var(--bg-card);box-sizing:border-box;" />
+              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                <div style="font-size:0.82rem;color:var(--text-muted);min-width:160px;">
+                  <span style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-faint);display:block;margin-bottom:4px;">Seçilen</span>
+                  <strong id="harita-feature-idx" style="color:var(--brown);font-family:'Sanchez',serif;font-style:italic;"></strong>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:22px;">
-                  <select id="harita-eslesme-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);min-width:180px;">
-                    <option value="">— Blog ilçesi seç (opsiyonel) —</option>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <select id="harita-eslesme-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);min-width:200px;">
+                    <option value="">— Firestore İlçesi Seç —</option>
                   </select>
                   <select id="harita-puan-select" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;background:var(--bg-card);color:var(--text-main);">
                     <option value="0">0 — Hiç gitmedim</option>
