@@ -72,11 +72,14 @@ function _renderListe(iller = []) {
   }
   liste.innerHTML = _ilceler.map(ilce => {
     const il = iller.find(i => i.id === ilce.ilId);
+    const puan = ilce.puan ?? 0;
+    const puanRenk = puan === 5 ? '#1a7a3a' : puan === 4 ? '#4CAF50' : puan === 3 ? '#8BC34A' : puan === 2 ? '#FFC107' : puan === 1 ? '#FF7043' : '#ccc';
+    const puanEtiket = puan > 0 ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${puanRenk};margin-right:4px;vertical-align:middle;"></span>${puan}` : '';
     return `
       <div class="list-item">
         <div class="list-item-info">
-          <h4>${ilce.ad}</h4>
-          <p>${il ? il.ad : ''} — ${(ilce.aciklama || '').replace(/<[^>]*>/g, '').substring(0, 60)}...</p>
+          <h4>${ilce.ad} ${puanEtiket ? `<small style="font-weight:400;font-size:0.8rem;">${puanEtiket}</small>` : ''}</h4>
+          <p>${il ? il.ad : ''}</p>
         </div>
         <div class="list-item-actions">
           <button class="btn btn-secondary btn-sm" data-id="${ilce.id}" data-action="duzenle">Düzenle</button>
