@@ -176,7 +176,7 @@ img { max-width: 100%; display: block; }
   background: #9B6240;
   color: var(--hero-text);
   text-align: center;
-  padding: 64px 24px 60px;
+  padding: 28px 24px 36px;
   position: relative;
   overflow: hidden;
   transition: background 0.3s;
