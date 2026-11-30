@@ -79,9 +79,8 @@ img { max-width: 100%; display: block; }
 }
 
 .header-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
+  width: 100%;
+  padding: 0 24px;
   height: 64px;
   display: flex;
   align-items: center;
@@ -1105,9 +1104,9 @@ img { max-width: 100%; display: block; }
 /* Leaflet harita container — taşmayı kesinlikle engeller */
 #h-leaflet,
 #srb-leaflet {
-  contain: strict;
   overflow: hidden !important;
   border-radius: 16px;
+  isolation: isolate;
 }
 .akordeon-ulke {
   border: 1px solid var(--border);
@@ -1822,7 +1821,7 @@ img { max-width: 100%; display: block; }
 }
 .h-zoom-btn:hover { background: var(--brown-10); }
 
-/* Tooltip */
+/* Tooltip — harita üzerinde ilçe adı gösterir */
 .h-tooltip {
   position: fixed;
   background: rgba(255,255,255,0.97);
@@ -1835,9 +1834,10 @@ img { max-width: 100%; display: block; }
   color: #2A1F16;
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
   pointer-events: none;
-  z-index: 9999;
+  z-index: 95;        /* header(100) altında, harita(90) üstünde */
   display: none;
   white-space: nowrap;
+  transition: opacity 0.1s;
 }
 [data-theme="dark"] .h-tooltip {
   background: rgba(44,32,24,0.97);

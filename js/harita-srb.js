@@ -96,10 +96,10 @@ export async function haritaSrbYukle() {
 
     const srbTooltip = document.getElementById('srb-tooltip');
 
-    // Scroll sırasında tooltip'i gizle
-    window.addEventListener('scroll', () => {
-      if (srbTooltip) srbTooltip.style.display = 'none';
-    }, { passive: true });
+    // Scroll veya harita dışına çıkınca tooltip'i gizle
+    const srbTooltipGizle = () => { if (srbTooltip) srbTooltip.style.display = 'none'; };
+    window.addEventListener('scroll', srbTooltipGizle, { passive: true });
+    srbEl.addEventListener('mouseleave', srbTooltipGizle);
 
     const opstineKatman = L.geoJSON(opstineGeo, {
       style: (feature) => {
