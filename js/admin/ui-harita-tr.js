@@ -1,8 +1,6 @@
 /**
  * admin/ui-harita-tr.js — Türkiye admin harita editörü
- * Clean Architecture: direkt Container kullanır
- *
- * Dışarıdan bağımlılık: window.L (Leaflet)
+ * İsim bazlı eşleştirme: svgId yerine il_adi + ilce_adi kullanır.
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { normalizeAd } from './utils.js';
@@ -11,24 +9,19 @@ const container = getContainer();
 
 const RENK = { 5: '#1a7a3a', 4: '#4CAF50', 3: '#8BC34A', 2: '#FFC107', 1: '#FF7043', 0: '#f5f0eb' };
 const puanRenk  = p => RENK[p] ?? RENK[0];
-const puanOpak  = p => (p === 0 ? 0.6 : 0.85);
-const fillColor = (p, kayitli) => (p > 0 ? puanRenk(p) : kayitli ? '#ffffff' : '#d8d4ce');
-const fillOpak  = (p, kayitli) => (p > 0 ? 0.85 : kayitli ? 0.9 : 0.55);
+const fillColor = p => p > 0 ? puanRenk(p) : '#d8d4ce';
+const fillOpak  = p => p > 0 ? 0.85 : 0.55;
 
-// Modül seviyesinde instance — çift init'i engeller
 let _trHaritaInstance = null;
 
 export async function adminTrHaritaYukle() {
-  if (_trHaritaInstance) {
-    _trHaritaInstance.invalidateSize();
-    return;
-  }
+  if (_trHaritaInstance) { _trHaritaInstance.invalidateSize(); return; }
+
   const yukleEl  = document.getElementById('admin-harita-yukle');
   const haritaEl = document.getElementById('admin-harita');
   if (!yukleEl || !haritaEl) return;
 
   try {
-    // Veri paralel çek (Use Case'ler ile)
     const [ilceEntities, ilEntities, eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
@@ -41,42 +34,41 @@ export async function adminTrHaritaYukle() {
     const illerMap = {};
     ilEntities.forEach(e => { illerMap[e.id] = e.ad; });
 
+    // ilceId → { id, ad, puan, il }
     const ilcelerById = {};
     ilceEntities.forEach(e => {
       const puan = e.puan ?? (e.durum === 'gezildi' ? 5 : e.durum === 'kismen' ? 3 : e.durum === 'gecildi' ? 1 : 0);
       ilcelerById[e.id] = { id: e.id, ad: e.ad, puan, il: illerMap[e.ilId] || '' };
     });
 
-    // Eşleşme haritaları: svgId (feature index string) → değer
-    const eslesmeMap  = {};  // svgId → ilceId
-    const topoAdMap   = {};  // svgId → topoAd
-    const topoIlMap   = {};  // svgId → topoIl
-    const topoPuanMap = {};  // svgId → puan
-    const docIdMap    = {};  // svgId → Firestore doc id
+    // "ilce_hn_il_hn" → { puan, ilceId, docId }
+    const puanMap = {};
 
-    eslesmeEntities.forEach(e => {
-      if (e.svgId == null) return;
-      const k = String(e.svgId);
-      if (e.ilceId)          eslesmeMap[k]  = e.ilceId;
-      if (e.topoAd)          topoAdMap[k]   = e.topoAd;
-      if (e.topoIl)          topoIlMap[k]   = e.topoIl;
-      if (e.puan !== undefined) topoPuanMap[k] = e.puan;
-      docIdMap[k] = e.docId;
+    // Önce Firestore ilçe puanlarını yükle
+    ilceEntities.forEach(e => {
+      const puan = e.puan ?? (e.durum === 'gezildi' ? 5 : e.durum === 'kismen' ? 3 : e.durum === 'gecildi' ? 1 : 0);
+      const ilAd = illerMap[e.ilId] || '';
+      const key  = normalizeAd(e.ad) + '_' + normalizeAd(ilAd);
+      puanMap[key] = { puan, ilceId: e.id, docId: null };
     });
 
-    // ad_il → puan ters haritası
-    const adPuanMap = {};
-    Object.entries(topoAdMap).forEach(([idx, ad]) => {
-      const il   = topoIlMap[idx] || '';
-      const puan = topoPuanMap[idx] ?? 0;
-      if (puan > 0 && il) adPuanMap[normalizeAd(ad) + '_' + normalizeAd(il)] = puan;
+    // Sonra haritaEslesme'den topoAd+topoIl bazlı puanları ekle/güncelle
+    eslesmeEntities.forEach(e => {
+      if (!e.topoAd || !e.topoIl) return;
+      const key  = normalizeAd(e.topoAd) + '_' + normalizeAd(e.topoIl);
+      const puan = e.puan ?? 0;
+      if (!puanMap[key]) puanMap[key] = { puan, ilceId: e.ilceId || null, docId: e.docId };
+      else {
+        // docId'yi güncelle, puanı haritaEslesme'den al (daha spesifik)
+        puanMap[key].docId = e.docId;
+        if (puan > 0) puanMap[key].puan = puan;
+        if (e.ilceId) puanMap[key].ilceId = e.ilceId;
+      }
     });
 
     // İlçe seç selectini doldur
     const eslesmeSelect = document.getElementById('harita-eslesme-select');
-    const ilcelerSirali = ilceEntities
-      .slice()
-      .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    const ilcelerSirali = ilceEntities.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
     eslesmeSelect.innerHTML =
       '<option value="">— Firestore İlçesi Seç —</option>' +
       ilcelerSirali.map(e => {
@@ -97,7 +89,6 @@ export async function adminTrHaritaYukle() {
     });
     _trHaritaInstance = harita;
 
-    // Reset butonu
     const ResetCtrl = L.Control.extend({
       options: { position: 'topleft' },
       onAdd() {
@@ -112,49 +103,36 @@ export async function adminTrHaritaYukle() {
     });
     new ResetCtrl().addTo(harita);
 
-    // Tooltip
     const tooltip = document.createElement('div');
     tooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
     document.body.appendChild(tooltip);
 
     let seciliLayer = null;
-    let seciliIdx   = null;
+    let seciliKey   = null; // "ilce_hn_il_hn"
+    let seciliFeat  = null;
 
-    // ── GeoJSON katmanı ───────────────────────────────────────────────────
     const ilceKatman = L.geoJSON(ilceGeo, {
       style: feature => {
-        const idx      = String(ilceGeo.features.indexOf(feature));
-        const ilceId   = eslesmeMap[idx];
-        const veri     = ilceId ? ilcelerById[ilceId] : null;
-        const topoAd   = topoAdMap[idx] || '';
-        const topoIl   = topoIlMap[idx] || '';
-        const normKey  = normalizeAd(topoAd) + '_' + normalizeAd(topoIl);
-        const propAd   = feature.properties?.ilce_adi || '';
-        const propIl   = feature.properties?.il_adi   || '';
-        const propNorm = normalizeAd(propAd) + '_' + normalizeAd(propIl);
-        const kayitli  = !!(ilceId || topoPuanMap[idx] !== undefined || (topoAd && topoIl));
-        const puan     = veri ? veri.puan
-          : topoPuanMap[idx] !== undefined ? topoPuanMap[idx]
-          : (topoAd && topoIl) ? (adPuanMap[normKey] ?? 0)
-          : (propAd && propIl) ? (adPuanMap[propNorm] ?? 0) : 0;
-        return { fillColor: fillColor(puan, kayitli), fillOpacity: fillOpak(puan, kayitli), color: '#b8a898', weight: 1, opacity: 1 };
+        const propAd = feature.properties?.ilce_adi || '';
+        const propIl = feature.properties?.il_adi   || '';
+        const key    = normalizeAd(propAd) + '_' + normalizeAd(propIl);
+        const puan   = puanMap[key]?.puan ?? 0;
+        return { fillColor: fillColor(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 1, opacity: 1 };
       },
       onEachFeature: (feature, layer) => {
-        const idx = String(ilceGeo.features.indexOf(feature));
+        const propAd = feature.properties?.ilce_adi || '';
+        const propIl = feature.properties?.il_adi   || '';
+        const key    = normalizeAd(propAd) + '_' + normalizeAd(propIl);
 
         layer.on({
           mouseover(e) {
             if (layer !== seciliLayer) e.target.setStyle({ weight: 1.5, fillOpacity: 0.95, color: '#9B6240' });
             e.target.bringToFront();
-            const ilceId = eslesmeMap[idx];
-            const veri   = ilceId ? ilcelerById[ilceId] : null;
-            const puan   = veri ? veri.puan : (topoPuanMap[idx] ?? 0);
-            const ad     = veri ? veri.ad   : (topoAdMap[idx] || '');
-            const il     = veri ? veri.il   : (topoIlMap[idx] || '');
-            if (ad) {
+            const puan = puanMap[key]?.puan ?? 0;
+            if (propAd) {
               tooltip.innerHTML =
-                `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(puan)};margin-right:6px;vertical-align:middle;"></span>${ad}` +
-                (il ? `<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${il}</span>` : '');
+                `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(puan)};margin-right:6px;vertical-align:middle;"></span>${propAd}` +
+                (propIl ? `<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${propIl}</span>` : '');
               tooltip.style.display = 'block';
             }
           },
@@ -169,31 +147,26 @@ export async function adminTrHaritaYukle() {
           click() {
             if (seciliLayer) ilceKatman.resetStyle(seciliLayer);
             seciliLayer = layer;
-            seciliIdx   = idx;
+            seciliKey   = key;
+            seciliFeat  = feature;
             layer.setStyle({ weight: 2.5, color: '#9B6240', fillOpacity: 0.95 });
 
-            const ilceId = eslesmeMap[idx];
-            const veri   = ilceId ? ilcelerById[ilceId] : null;
-            const puan   = veri ? veri.puan : (topoPuanMap[idx] ?? 0);
-            const ad     = veri ? veri.ad   : (topoAdMap[idx] || '');
-            let   il     = veri ? veri.il   : (topoIlMap[idx] || '');
+            const kayit  = puanMap[key];
+            const puan   = kayit?.puan ?? 0;
+            const ilceId = kayit?.ilceId || '';
 
-            // Yakın komşudan il tahmini
-            if (!il) il = _yakinIlTahmini(idx, ilceGeo, topoIlMap);
-
-            document.getElementById('harita-topo-ad-input').value = ad;
-            document.getElementById('harita-topo-il-input').value = il;
+            document.getElementById('harita-topo-ad-input').value = propAd;
+            document.getElementById('harita-topo-il-input').value = propIl;
             document.getElementById('harita-secim-panel').style.display = '';
             document.getElementById('harita-kaydet-alert').innerHTML = '';
-            document.getElementById('harita-feature-idx').textContent = `#${idx}`;
-            document.getElementById('harita-eslesme-select').value = ilceId || '';
+            document.getElementById('harita-feature-idx').textContent = key;
+            document.getElementById('harita-eslesme-select').value = ilceId;
             document.getElementById('harita-puan-select').value    = puan;
           },
         });
       },
     }).addTo(harita);
 
-    // İl sınırları katmanı
     const ilSinir = L.geoJSON(ilGeo, {
       style: () => ({ fillColor: 'transparent', fillOpacity: 0, color: '#6b4423', weight: 2, opacity: 1 }),
       interactive: false,
@@ -205,47 +178,46 @@ export async function adminTrHaritaYukle() {
 
     // ── Kaydet butonu ─────────────────────────────────────────────────────
     document.getElementById('harita-kaydet-btn').onclick = async () => {
-      const ilceId  = document.getElementById('harita-eslesme-select').value;
-      const puan    = parseInt(document.getElementById('harita-puan-select').value);
-      const topoAd  = document.getElementById('harita-topo-ad-input').value.trim();
-      const topoIl  = document.getElementById('harita-topo-il-input').value.trim();
+      if (!seciliKey || !seciliFeat) return;
+
+      const ilceId = document.getElementById('harita-eslesme-select').value;
+      const puan   = parseInt(document.getElementById('harita-puan-select').value);
+      const topoAd = document.getElementById('harita-topo-ad-input').value.trim();
+      const topoIl = document.getElementById('harita-topo-il-input').value.trim();
       const alertEl = document.getElementById('harita-kaydet-alert');
 
-      if (!topoAd) { alertEl.innerHTML = '<div class="alert alert-error">Lütfen ilçe adını yaz.</div>'; return; }
+      if (!topoAd || !topoIl) { alertEl.innerHTML = '<div class="alert alert-error">İlçe ve il adı gerekli.</div>'; return; }
 
       const btn = document.getElementById('harita-kaydet-btn');
       btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+
       try {
+        // Firestore ilçe puanını güncelle
         if (ilceId) await container.ilce.update().execute(ilceId, { puan });
 
-        const kayitData = { svgId: seciliIdx, topoAd, topoIl, puan, ulke: 'TR' };
+        // haritaEslesme kaydını güncelle (topoAd+topoIl bazlı)
+        const mevcut = puanMap[seciliKey];
+        const kayitData = { topoAd, topoIl, puan, ulke: 'TR' };
         if (ilceId) kayitData.ilceId = ilceId;
 
-        const yeniDocId = await container.harita.save().execute(docIdMap[seciliIdx] ?? null, kayitData);
-        docIdMap[seciliIdx] = yeniDocId;
+        const yeniDocId = await container.harita.save().execute(mevcut?.docId ?? null, kayitData);
 
         // Yerel cache güncelle
-        topoAdMap[seciliIdx]   = topoAd;
-        topoIlMap[seciliIdx]   = topoIl;
-        topoPuanMap[seciliIdx] = puan;
-        if (ilceId) { eslesmeMap[seciliIdx] = ilceId; if (ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan; }
-        const normKey = normalizeAd(topoAd) + '_' + normalizeAd(topoIl);
-        if (topoAd && topoIl && puan > 0) adPuanMap[normKey] = puan;
+        puanMap[seciliKey] = { puan, ilceId: ilceId || null, docId: yeniDocId };
+        if (ilceId && ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan;
 
-        // Haritada aynı ad+il'e sahip tüm parçaları güncelle
+        // Haritada ilçenin rengini güncelle
         ilceKatman.eachLayer(l => {
-          const lIdx = String(ilceGeo.features.indexOf(l.feature));
-          if (lIdx === seciliIdx) return;
-          const lAd = topoAdMap[lIdx] || '', lIl = topoIlMap[lIdx] || '';
-          if (normalizeAd(lAd) === normalizeAd(topoAd) && normalizeAd(lIl) === normalizeAd(topoIl)) {
-            l.setStyle({ fillColor: puanRenk(puan), fillOpacity: puanOpak(puan), color: '#b8a898', weight: 0.5 });
+          if (!l.feature) return;
+          const lAd = l.feature.properties?.ilce_adi || '';
+          const lIl = l.feature.properties?.il_adi   || '';
+          const lKey = normalizeAd(lAd) + '_' + normalizeAd(lIl);
+          if (lKey === seciliKey) {
+            l.setStyle({ fillColor: fillColor(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 1 });
           }
         });
 
-        if (seciliLayer) {
-          seciliLayer.setStyle({ fillColor: puanRenk(puan), fillOpacity: puanOpak(puan), color: '#b8a898', weight: 0.5 });
-          seciliLayer = null;
-        }
+        seciliLayer = null;
         alertEl.innerHTML = '<div class="alert alert-success">✅ Kaydedildi!</div>';
       } catch (err) {
         alertEl.innerHTML = `<div class="alert alert-error">Hata: ${err.message}</div>`;
@@ -261,28 +233,9 @@ export async function adminTrHaritaYukle() {
 
   } catch (err) {
     console.error('TR admin harita hatası:', err);
-    if (yukleEl) yukleEl.innerHTML = `<div class="empty-state"><p>Harita yüklenemedi: ${err.message}</p></div>`;
-    if (yukleEl) yukleEl.style.display = '';
+    if (yukleEl) {
+      yukleEl.innerHTML = `<div class="empty-state"><p>Harita yüklenemedi: ${err.message}</p></div>`;
+      yukleEl.style.display = '';
+    }
   }
-}
-
-function _yakinIlTahmini(idx, geo, topoIlMap) {
-  const feat = geo.features[parseInt(idx)];
-  if (!feat) return '';
-  const coords = feat.geometry.type === 'Polygon'
-    ? feat.geometry.coordinates[0]
-    : feat.geometry.coordinates[0][0];
-  const cLon = coords.reduce((a, b) => a + b[0], 0) / coords.length;
-  const cLat = coords.reduce((a, b) => a + b[1], 0) / coords.length;
-  let minDist = Infinity, bulunan = '';
-  geo.features.forEach((f, fi) => {
-    const fIl = topoIlMap[String(fi)] || '';
-    if (!fIl) return;
-    const rc   = f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
-    const fLon = rc.reduce((a, b) => a + b[0], 0) / rc.length;
-    const fLat = rc.reduce((a, b) => a + b[1], 0) / rc.length;
-    const d    = (cLon - fLon) ** 2 + (cLat - fLat) ** 2;
-    if (d < minDist) { minDist = d; bulunan = fIl; }
-  });
-  return bulunan;
 }
