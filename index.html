@@ -21,6 +21,9 @@
   <!-- HEADER -->
   <header class="site-header">
     <div class="header-inner">
+      <nav class="main-nav">
+        <a href="./index.html" class="active">🏠 Ana Sayfa</a>
+      </nav>
       <a href="./index.html" class="logo-area">
         <picture>
           <source srcset="./assets/logo.webp" type="image/webp" />
@@ -29,9 +32,10 @@
         <span class="logo-text">Gezginbirbaykus</span>
       </a>
       <div class="header-right">
-        <nav class="main-nav">
-          <a href="./index.html" class="active">Ana Sayfa</a>
-        </nav>
+        <div class="arama-wrap header-arama">
+          <input type="search" id="arama-input" placeholder="Ülke, il veya ilçe ara..." autocomplete="off" />
+          <span class="arama-icon">🔍</span>
+        </div>
         <button class="theme-toggle" id="theme-toggle" aria-label="Gece modu"></button>
       </div>
     </div>
@@ -62,10 +66,6 @@
 
     <div class="kesfet-header">
       <h2 class="section-title">Keşfet</h2>
-      <div class="arama-wrap">
-        <input type="search" id="arama-input" placeholder="Ülke, il veya ilçe ara..." autocomplete="off" />
-        <span class="arama-icon">🔍</span>
-      </div>
     </div>
 
     <div id="arama-sonuclar" style="display:none;">
