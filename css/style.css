@@ -205,14 +205,16 @@ img { max-width: 100%; display: block; }
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
+  margin: 16px auto 0;
   background: transparent;
+  overflow: hidden;
 }
 
 .hero-logo-wrap img {
   width: 160px;
-  height: 160px;
-  object-fit: contain;
+  height: 192px; /* resmin tamamı 160px genişlikte ~192px yüksekliğe scale olur */
+  object-fit: cover;
+  object-position: top center; /* yazıyı alta kesiyoruz */
 }
 
 /* Açık modda Logo.png (beyaz filter ile), gece modunda Logo2 */
@@ -755,6 +757,19 @@ img { max-width: 100%; display: block; }
   color: var(--brown-60);
   font-size: 1.2rem;
   margin-bottom: 12px;
+}
+
+.footer-logo-wrap {
+  margin-bottom: 16px;
+}
+
+.footer-logo-img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  object-position: top center;
+  margin: 0 auto;
+  overflow: hidden;
 }
 
 .footer-insta {
