@@ -141,8 +141,23 @@ export async function adminTrHaritaYukle() {
             document.getElementById('harita-secim-panel').style.display = '';
             document.getElementById('harita-kaydet-alert').innerHTML = '';
             document.getElementById('harita-feature-idx').textContent = `${propAd} / ${propIl}`;
-            document.getElementById('harita-eslesme-select').value = ilceId;
             document.getElementById('harita-puan-select').value    = puan;
+
+            // ilceId varsa direkt set et, yoksa isme göre ara
+            if (ilceId) {
+              document.getElementById('harita-eslesme-select').value = ilceId;
+            } else {
+              // GeoJSON adına en yakın Firestore ilçesini bul
+              const normPropAd = normalizeAd(propAd);
+              const opts = document.getElementById('harita-eslesme-select').options;
+              let bulunan = '';
+              for (const opt of opts) {
+                if (!opt.value) continue;
+                const optNorm = normalizeAd(opt.text.split(' — ')[0]);
+                if (optNorm === normPropAd) { bulunan = opt.value; break; }
+              }
+              document.getElementById('harita-eslesme-select').value = bulunan;
+            }
           },
         });
       },
