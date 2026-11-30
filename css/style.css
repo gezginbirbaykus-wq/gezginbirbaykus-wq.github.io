@@ -176,10 +176,10 @@ img { max-width: 100%; display: block; }
 
 /* ===== HERO ===== */
 .hero {
+.hero {
   background: #9B6240;
   color: var(--hero-text);
-  text-align: center;
-  padding: 64px 24px 60px;
+  padding: 32px 24px 48px;
   position: relative;
   overflow: hidden;
   transition: background 0.3s;
@@ -200,42 +200,51 @@ img { max-width: 100%; display: block; }
   transition: background 0.3s;
 }
 
-.hero-content { position: relative; z-index: 1; }
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
 
 .hero-logo-wrap {
-  width: 160px;
-  height: 160px;
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 20px;
-  background: transparent;
+  overflow: hidden;
 }
 
 .hero-logo-wrap img {
-  width: 160px;
-  height: 160px;
-  object-fit: contain;
+  width: 110px;
+  /* Görselin alt kısmındaki yazıyı kırp */
+  height: 140px;
+  object-fit: cover;
+  object-position: top center;
+  filter: brightness(0) invert(1);
 }
 
-/* Açık modda Logo.png (beyaz filter ile), gece modunda Logo2 */
+/* Açık modda beyaz, gece modunda orijinal */
 .hero-logo-light { display: block; filter: brightness(0) invert(1); }
-.hero-logo-dark  { display: none; }
+.hero-logo-dark  { display: none;  filter: none; }
 
 [data-theme="dark"] .hero-logo-light { display: none; }
 [data-theme="dark"] .hero-logo-dark  { display: block; }
 
 .hero h1 {
   font-family: 'Sanchez', serif;
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-style: italic;
-  margin-bottom: 16px;
   line-height: 1.3;
   letter-spacing: 0.01em;
-  max-width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  white-space: nowrap;
+  text-align: left;
+  margin: 0;
+  white-space: normal;
 }
 
 .hero p {
@@ -1081,7 +1090,9 @@ img { max-width: 100%; display: block; }
   .logo-area img { height: 40px; width: 40px; }
   .logo-text { font-size: 0.95rem; }
   .header-inner { padding: 0 16px; height: 56px; }
-  .hero h1 { font-size: 1.3rem; white-space: normal; }
+  .hero h1 { font-size: 1.15rem; }
+  .hero-content { flex-direction: column; text-align: center; gap: 12px; }
+  .hero h1 { text-align: center; }
   .main-content { padding: 36px 16px 80px; }
   .page-hero h1 { font-size: 1.9rem; }
   .ilce-body { padding: 40px 16px 80px; }
