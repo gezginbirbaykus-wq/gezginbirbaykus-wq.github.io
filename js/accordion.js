@@ -258,7 +258,13 @@ async function yukle() {
         ulkeBtn.setAttribute('aria-expanded', 'true');
         ulkeBtn.classList.add('acik');
         ulkeIllerDiv.removeAttribute('hidden');
-        setTimeout(acHarita, 50);
+        // Türkiye haritasını hemen yükle (eager load)
+        // Rendering engine'in layout yapmasını bekle
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', acHarita, { once: true });
+        } else {
+          setTimeout(acHarita, 0);
+        }
       }
 
       ulkeBtn.addEventListener('click', () => {
