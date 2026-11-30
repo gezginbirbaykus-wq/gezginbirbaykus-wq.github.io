@@ -195,6 +195,11 @@ export async function haritaTrYukle() {
 
     const tooltip = document.getElementById('h-tooltip');
 
+    // Scroll sırasında tooltip'i gizle
+    window.addEventListener('scroll', () => {
+      if (tooltip) tooltip.style.display = 'none';
+    }, { passive: true });
+
     // İlçe GeoJSON katmanı
     const ilceKatman = L.geoJSON(ilceGeo, {
       style: (feature) => {

@@ -96,6 +96,11 @@ export async function haritaSrbYukle() {
 
     const srbTooltip = document.getElementById('srb-tooltip');
 
+    // Scroll sırasında tooltip'i gizle
+    window.addEventListener('scroll', () => {
+      if (srbTooltip) srbTooltip.style.display = 'none';
+    }, { passive: true });
+
     const opstineKatman = L.geoJSON(opstineGeo, {
       style: (feature) => {
         const idx     = String(opstineGeo.features.indexOf(feature));
