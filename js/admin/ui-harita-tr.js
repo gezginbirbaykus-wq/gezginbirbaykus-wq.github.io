@@ -1,65 +1,41 @@
 /**
  * admin/ui-harita-tr.js — Türkiye admin harita editörü
- * İsim bazlı eşleştirme: svgId yerine il_adi + ilce_adi kullanır.
+ * Kaynak: haritaEslesme koleksiyonu (topoAd + topoIl + puan)
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { normalizeAd } from './utils.js';
 
 const container = getContainer();
 
-const RENK = { 5: '#1a7a3a', 4: '#4CAF50', 3: '#8BC34A', 2: '#FFC107', 1: '#FF7043', 0: '#f5f0eb' };
+const RENK = { 5: '#1a7a3a', 4: '#4CAF50', 3: '#8BC34A', 2: '#FFC107', 1: '#FF7043', 0: '#d8d4ce' };
 const puanRenk  = p => RENK[p] ?? RENK[0];
-const fillColor = p => p > 0 ? puanRenk(p) : '#d8d4ce';
 const fillOpak  = p => p > 0 ? 0.85 : 0.55;
 
-let _trHaritaInstance = null;
+let _instance = null;
 
 export async function adminTrHaritaYukle() {
-  if (_trHaritaInstance) { _trHaritaInstance.invalidateSize(); return; }
+  if (_instance) { _instance.invalidateSize(); return; }
 
   const yukleEl  = document.getElementById('admin-harita-yukle');
   const haritaEl = document.getElementById('admin-harita');
   if (!yukleEl || !haritaEl) return;
 
   try {
-    const [ilceEntities, ilEntities, ilceGeo, ilGeo] = await Promise.all([
-      container.ilce.getAll().execute(),
-      container.il.getAll().execute(),
+    const [eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
+      container.harita.get().execute('TR'),
       fetch('./assets/ilce.geojson?v=2').then(r => r.json()),
       fetch('./assets/il.geojson?v=2').then(r => r.json()),
     ]);
 
-    // ── Veri yapıları ─────────────────────────────────────────────────────
-    const illerMap = {};
-    ilEntities.forEach(e => { illerMap[e.id] = e.ad; });
-
-    // ilceId → { id, ad, puan, il }
-    const ilcelerById = {};
-    ilceEntities.forEach(e => {
-      const puan = e.puan ?? (e.durum === 'gezildi' ? 5 : e.durum === 'kismen' ? 3 : e.durum === 'gecildi' ? 1 : 0);
-      ilcelerById[e.id] = { id: e.id, ad: e.ad, puan, il: illerMap[e.ilId] || '' };
-    });
-
-    // "ilce_norm_il_norm" → { puan, ilceId }  — sadece ilceler koleksiyonundan
+    // topoAd_topoIl → { puan, docId }
     const puanMap = {};
-    ilceEntities.forEach(e => {
-      const puan = e.puan ?? (e.durum === 'gezildi' ? 5 : e.durum === 'kismen' ? 3 : e.durum === 'gecildi' ? 1 : 0);
-      const ilAd = illerMap[e.ilId] || '';
-      const key  = normalizeAd(e.ad) + '_' + normalizeAd(ilAd);
-      puanMap[key] = { puan, ilceId: e.id };
+    eslesmeEntities.forEach(e => {
+      if (!e.topoAd || !e.topoIl) return;
+      const key = normalizeAd(e.topoAd) + '_' + normalizeAd(e.topoIl);
+      puanMap[key] = { puan: e.puan ?? 0, docId: e.docId ?? null };
     });
 
-    // İlçe seç selectini doldur
-    const eslesmeSelect = document.getElementById('harita-eslesme-select');
-    const ilcelerSirali = ilceEntities.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-    eslesmeSelect.innerHTML =
-      '<option value="">— Firestore İlçesi Seç —</option>' +
-      ilcelerSirali.map(e => {
-        const ilAd = illerMap[e.ilId] || '';
-        return `<option value="${e.id}">${e.ad}${ilAd ? ' — ' + ilAd : ''}</option>`;
-      }).join('');
-
-    // ── Harita render ─────────────────────────────────────────────────────
+    // ── Harita render ──────────────────────────────────────────────────
     yukleEl.style.display     = 'none';
     haritaEl.style.visibility = 'visible';
 
@@ -69,8 +45,9 @@ export async function adminTrHaritaYukle() {
       zoomSnap: 0.25, center: [39.0, 35.0], zoom: 5.5,
       minZoom: 5, maxZoom: 10,
       maxBounds: [[33.5, 22.0], [44.5, 48.0]], maxBoundsViscosity: 0.85,
+      preferCanvas: true,
     });
-    _trHaritaInstance = harita;
+    _instance = harita;
 
     const ResetCtrl = L.Control.extend({
       options: { position: 'topleft' },
@@ -90,122 +67,97 @@ export async function adminTrHaritaYukle() {
     tooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
     document.body.appendChild(tooltip);
 
+    harita.on('mousemove', e => {
+      if (tooltip.style.display !== 'none') {
+        tooltip.style.left = (e.originalEvent.clientX + 14) + 'px';
+        tooltip.style.top  = (e.originalEvent.clientY - 10) + 'px';
+      }
+    });
+
     let seciliLayer = null;
-    let seciliKey   = null; // "ilce_hn_il_hn"
+    let seciliKey   = null;
     let seciliFeat  = null;
 
     const ilceKatman = L.geoJSON(ilceGeo, {
       style: feature => {
-        const propAd = feature.properties?.ilce_adi || '';
-        const propIl = feature.properties?.il_adi   || '';
-        const key    = normalizeAd(propAd) + '_' + normalizeAd(propIl);
-        const puan   = puanMap[key]?.puan ?? 0;
-        return { fillColor: fillColor(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 1, opacity: 1 };
+        const ad   = feature.properties?.ilce_adi || '';
+        const il   = feature.properties?.il_adi   || '';
+        const key  = normalizeAd(ad) + '_' + normalizeAd(il);
+        const puan = puanMap[key]?.puan ?? 0;
+        return { fillColor: puanRenk(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 0.8, opacity: 1 };
       },
       onEachFeature: (feature, layer) => {
-        const propAd = feature.properties?.ilce_adi || '';
-        const propIl = feature.properties?.il_adi   || '';
-        const key    = normalizeAd(propAd) + '_' + normalizeAd(propIl);
+        const ad  = feature.properties?.ilce_adi || '';
+        const il  = feature.properties?.il_adi   || '';
+        const key = normalizeAd(ad) + '_' + normalizeAd(il);
 
-        layer.on({
-          mouseover(e) {
-            if (layer !== seciliLayer) e.target.setStyle({ weight: 1.5, fillOpacity: 0.95, color: '#9B6240' });
-            e.target.bringToFront();
-            const puan = puanMap[key]?.puan ?? 0;
-            if (propAd) {
-              tooltip.innerHTML =
-                `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(puan)};margin-right:6px;vertical-align:middle;"></span>${propAd}` +
-                (propIl ? `<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${propIl}</span>` : '');
-              tooltip.style.display = 'block';
-            }
-          },
-          mouseout(e) {
-            if (layer !== seciliLayer) ilceKatman.resetStyle(e.target);
-            tooltip.style.display = 'none';
-          },
-          mousemove(e) {
-            tooltip.style.left = (e.originalEvent.clientX + 14) + 'px';
-            tooltip.style.top  = (e.originalEvent.clientY - 10) + 'px';
-          },
-          click() {
-            if (seciliLayer) ilceKatman.resetStyle(seciliLayer);
-            seciliLayer = layer;
-            seciliKey   = key;
-            seciliFeat  = feature;
-            layer.setStyle({ weight: 2.5, color: '#9B6240', fillOpacity: 0.95 });
+        layer.on('mouseover', e => {
+          if (layer !== seciliLayer) e.target.setStyle({ weight: 1.5, fillOpacity: 0.95, color: '#9B6240' });
+          e.target.bringToFront();
+          const puan = puanMap[key]?.puan ?? 0;
+          tooltip.innerHTML =
+            `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(puan)};margin-right:6px;vertical-align:middle;"></span>${ad}` +
+            (il ? `<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${il}</span>` : '');
+          tooltip.style.left = (e.originalEvent.clientX + 14) + 'px';
+          tooltip.style.top  = (e.originalEvent.clientY - 10) + 'px';
+          tooltip.style.display = 'block';
+        });
 
-            const kayit  = puanMap[key];
-            const puan   = kayit?.puan ?? 0;
-            const ilceId = kayit?.ilceId || '';
+        layer.on('mouseout', e => {
+          if (layer !== seciliLayer) ilceKatman.resetStyle(e.target);
+          tooltip.style.display = 'none';
+        });
 
-            document.getElementById('harita-secim-panel').style.display = '';
-            document.getElementById('harita-kaydet-alert').innerHTML = '';
-            document.getElementById('harita-feature-idx').textContent = `${propAd} / ${propIl}`;
-            document.getElementById('harita-puan-select').value    = puan;
+        layer.on('click', () => {
+          if (seciliLayer) ilceKatman.resetStyle(seciliLayer);
+          seciliLayer = layer;
+          seciliKey   = key;
+          seciliFeat  = feature;
+          layer.setStyle({ weight: 2.5, color: '#9B6240', fillOpacity: 0.95 });
 
-            // ilceId varsa direkt set et, yoksa isme göre ara
-            if (ilceId) {
-              document.getElementById('harita-eslesme-select').value = ilceId;
-            } else {
-              // GeoJSON adına en yakın Firestore ilçesini bul
-              const normPropAd = normalizeAd(propAd);
-              const opts = document.getElementById('harita-eslesme-select').options;
-              let bulunan = '';
-              for (const opt of opts) {
-                if (!opt.value) continue;
-                const optNorm = normalizeAd(opt.text.split(' — ')[0]);
-                if (optNorm === normPropAd) { bulunan = opt.value; break; }
-              }
-              document.getElementById('harita-eslesme-select').value = bulunan;
-            }
-          },
+          const puan = puanMap[key]?.puan ?? 0;
+          document.getElementById('harita-secim-panel').style.display = '';
+          document.getElementById('harita-kaydet-alert').innerHTML = '';
+          document.getElementById('harita-feature-idx').textContent = `${ad} / ${il}`;
+          document.getElementById('harita-puan-select').value = puan;
         });
       },
     }).addTo(harita);
 
-    const ilSinir = L.geoJSON(ilGeo, {
+    L.geoJSON(ilGeo, {
       style: () => ({ fillColor: 'transparent', fillOpacity: 0, color: '#6b4423', weight: 2, opacity: 1 }),
       interactive: false,
     }).addTo(harita);
-    ilSinir.bringToFront();
-    harita.on('zoomend moveend', () => ilSinir.bringToFront());
+
     harita.invalidateSize();
     setTimeout(() => { harita.invalidateSize(); harita.setView([39.0, 35.0], 5.5); }, 400);
 
-    // ── Kaydet butonu ─────────────────────────────────────────────────────
+    // ── Kaydet ────────────────────────────────────────────────────────────
     document.getElementById('harita-kaydet-btn').onclick = async () => {
       if (!seciliKey || !seciliFeat) return;
 
-      const ilceId = document.getElementById('harita-eslesme-select').value;
-      const puan   = parseInt(document.getElementById('harita-puan-select').value);
+      const puan    = parseInt(document.getElementById('harita-puan-select').value);
       const alertEl = document.getElementById('harita-kaydet-alert');
-
-      const btn = document.getElementById('harita-kaydet-btn');
+      const btn     = document.getElementById('harita-kaydet-btn');
       btn.disabled = true; btn.textContent = 'Kaydediliyor...';
 
       try {
-        // İlçe seçildiyse ilçe puanını güncelle
-        if (ilceId) {
-          await container.ilce.update().execute(ilceId, { puan });
-        } else {
-          // İlçe seçilmemişse haritaEslesme'ye topoAd+topoIl+puan kaydet
-          const propAd = seciliFeat.properties?.ilce_adi || '';
-          const propIl = seciliFeat.properties?.il_adi   || '';
-          const mevcut = puanMap[seciliKey];
-          await container.harita.save().execute(mevcut?.docId ?? null, {
-            topoAd: propAd, topoIl: propIl, puan, ulke: 'TR'
-          }).then(docId => { puanMap[seciliKey] = { puan, ilceId: null, docId }; });
-        }
-        if (ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan;
+        const topoAd  = seciliFeat.properties?.ilce_adi || '';
+        const topoIl  = seciliFeat.properties?.il_adi   || '';
+        const docId   = puanMap[seciliKey]?.docId ?? null;
+
+        const yeniDocId = await container.harita.save().execute(docId, {
+          topoAd, topoIl, puan, ulke: 'TR'
+        });
+
+        puanMap[seciliKey] = { puan, docId: yeniDocId };
 
         // Haritada rengi güncelle
         ilceKatman.eachLayer(l => {
           if (!l.feature) return;
-          const lAd  = l.feature.properties?.ilce_adi || '';
-          const lIl  = l.feature.properties?.il_adi   || '';
-          const lKey = normalizeAd(lAd) + '_' + normalizeAd(lIl);
+          const lKey = normalizeAd(l.feature.properties?.ilce_adi || '') + '_' + normalizeAd(l.feature.properties?.il_adi || '');
           if (lKey === seciliKey) {
-            l.setStyle({ fillColor: fillColor(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 1 });
+            l.setStyle({ fillColor: puanRenk(puan), fillOpacity: fillOpak(puan), color: '#b8a898', weight: 0.8 });
           }
         });
 
