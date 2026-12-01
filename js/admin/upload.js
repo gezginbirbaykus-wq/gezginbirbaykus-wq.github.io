@@ -6,10 +6,15 @@
 
 const CLOUD_NAME    = 'qfrnbu9y';
 const UPLOAD_PRESET = 'z01gkjtv';
+const MAX_BOYUT     = 5 * 1024 * 1024; // 5MB
+const IZIN_FORMAT   = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
 // ── Cloudinary ────────────────────────────────────────────────────────────
 
 export async function cloudinaryYukle(dosya) {
+  if (dosya.size > MAX_BOYUT) throw new Error('Dosya 5MB\'dan büyük olamaz');
+  if (!IZIN_FORMAT.includes(dosya.type)) throw new Error('Sadece JPG, PNG, WebP yüklenebilir');
+
   const form = new FormData();
   form.append('file', dosya);
   form.append('upload_preset', UPLOAD_PRESET);
