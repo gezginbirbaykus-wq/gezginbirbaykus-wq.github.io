@@ -3,18 +3,12 @@
  * Kaynak: haritaEslesme koleksiyonu (topoAd + topoIl + puan)
  */
 import { getContainer } from './infrastructure/DIContainer.js';
+import { normalizeAd } from './admin/utils.js';
 
 const container = getContainer();
 let _yuklendi = false;
 
-function hn(ad) {
-  return (ad || '')
-    .toLowerCase()
-    .replace(/\s*\(.*?\)\s*/g, '')
-    .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ş/g, 's')
-    .replace(/ç/g, 'c').replace(/ö/g, 'o').replace(/ü/g, 'u')
-    .trim();
-}
+function hn(ad) { return normalizeAd(ad); }
 
 const RENK = { 5: '#1a7a3a', 4: '#4CAF50', 3: '#8BC34A', 2: '#FFC107', 1: '#FF7043', 0: '#d8d4ce' };
 function puanRenk(p) { return RENK[p] ?? RENK[0]; }
@@ -48,13 +42,13 @@ export async function haritaTrYukle() {
     // İstatistik
     const sayilar = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     ilceGeo.features.forEach(f => {
-      const key  = hn(f.properties?.ilce_adi || '') + '_' + hn(f.properties?.il_adi || '');
+      const key = hn(f.properties?.ilce_adi || '') + '_' + hn(f.properties?.il_adi || '');
       sayilar[puanMap[key]?.puan ?? 0]++;
     });
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     const bar = (id, w)   => { const el = document.getElementById(id); if (el) el.style.width = w; };
-    const T = 973;
+    const T = ilceGeo.features.length;
     set('sayi-p5', sayilar[5]); set('sayi-p4', sayilar[4]); set('sayi-p3', sayilar[3]);
     set('sayi-p2', sayilar[2]); set('sayi-p1', sayilar[1]); set('sayi-toplam', T);
     const toplamPuan = Object.entries(sayilar).reduce((acc, [p, s]) => acc + parseInt(p) * s, 0);

@@ -123,9 +123,11 @@ async function yukle() {
     // ── Accordion ────────────────────────────────────────────────────────
     ulkeler.forEach((ulke, ulkeIndex) => {
       const ulkeIller = iller.filter(i => i.ulkeId === ulke.id);
-      const ad        = ulke.ad.replace(/^\W+/, '').toLowerCase();
-      const isTurkiye  = ad.startsWith('türkiye');
-      const isSirbistan = ['sırbistan', 'sirbistan', 'srbija', 'serbia'].some(k => ulke.ad.toLowerCase().includes(k));
+      const adNorm     = ulke.ad.replace(/^\W+/, '').toLowerCase()
+                           .replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ş/g,'s')
+                           .replace(/ç/g,'c').replace(/ö/g,'o').replace(/ü/g,'u');
+      const isTurkiye   = ulke.kod === 'TR'  || adNorm.startsWith('turkiye');
+      const isSirbistan = ulke.kod === 'SRB' || ['sirbistan','srbija','serbia'].some(k => adNorm.includes(k));
 
       // Harita HTML bloğu
       let haritaHTML = '';

@@ -3,7 +3,7 @@
  * Clean Architecture: direkt Container kullanır
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
-import { uploadAlaniBagla, fotoKaldir, yenidenKirp } from './upload.js';
+import { uploadAlaniBagla, fotoKaldir } from './upload.js';
 import { goster } from './utils.js';
 
 const container = getContainer();

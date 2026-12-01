@@ -33,7 +33,7 @@ export class Il {
     if (!this.ulkeId) {
       throw new Error('İl bir ülkeye bağlı olmalıdır');
     }
-    if (this.plaka && (isNaN(this.plaka) || this.plaka < 1 || this.plaka > 999)) {
+    if (this.plaka && isNaN(Number(this.plaka)) && !/^[A-Z]{1,3}-\d+$/.test(String(this.plaka).toUpperCase())) {
       throw new Error('Plaka kodu geçersiz');
     }
   }

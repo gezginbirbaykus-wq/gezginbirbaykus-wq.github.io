@@ -4,6 +4,7 @@
  * REFACTORED: Clean Architecture - Container kullanıyor
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 import { initTheme } from '../theme.js';
 
 initTheme();
@@ -92,7 +93,7 @@ async function yukle() {
     } else if (parca) {
       const div = document.createElement('div');
       div.className = 'ilce-description';
-      div.innerHTML = parca;
+      div.innerHTML = DOMPurify.sanitize(parca);
       aciklamaEl.appendChild(div);
     }
   });

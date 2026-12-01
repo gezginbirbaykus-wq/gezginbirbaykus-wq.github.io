@@ -101,7 +101,7 @@ export async function icerikFotoYukle(dosyalar, mevcut, onGuncelle) {
           mevcut.push(url);
           onGuncelle([...mevcut]);
         }, resolve);
-        resolve(); // iptal edilirse de devam et
+        // resolve() burada çağrılmıyor — kirpmaAcVeBekle içinde çağrılıyor
       };
       reader.readAsDataURL(dosya);
     });
