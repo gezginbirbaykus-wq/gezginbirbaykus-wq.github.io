@@ -33,13 +33,9 @@ export class HaritaEslesme {
   }
 
   validate() {
-    if (this.svgId === null || this.svgId === undefined || String(this.svgId).trim() === '') {
-      throw new Error('Shape/SVG ID boş olamaz');
-    }
     if (this.puan < 0 || this.puan > 5) {
       throw new Error('Puan 0-5 arasında olmalıdır');
     }
-    // ilceId artık zorunlu değil
   }
 
   static fromFirestore(docSnap, varsayilanUlke = 'TR') {
