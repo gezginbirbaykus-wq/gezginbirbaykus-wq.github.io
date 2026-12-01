@@ -33,9 +33,10 @@ export async function haritaTrYukle() {
   if (!yukleEl || !haritaEl) return;
 
   try {
-    const [ilcelerEntities, illerEntities, ilceGeo, ilGeo] = await Promise.all([
+    const [ilcelerEntities, illerEntities, eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
       container.ilce.getAll().execute(),
       container.il.getAll().execute(),
+      container.harita.get().execute('TR'),
       fetch('./assets/ilce.geojson?v=2').then(r => { if (!r.ok) throw new Error(`ilce.geojson: ${r.status}`); return r.json(); }),
       fetch('./assets/il.geojson?v=2').then(r => { if (!r.ok) throw new Error(`il.geojson: ${r.status}`); return r.json(); }),
     ]);
@@ -43,12 +44,22 @@ export async function haritaTrYukle() {
     const illerMap = {};
     illerEntities.forEach(e => { illerMap[e.id] = e.ad; });
 
+    // ilceler koleksiyonundan puanlar
     const ilcePuanMap = {};
     ilcelerEntities.forEach(e => {
       const puan = e.puan ?? (e.durum === 'gezildi' ? 5 : e.durum === 'kismen' ? 3 : e.durum === 'gecildi' ? 1 : 0);
       if (puan > 0) {
         const ilAd = illerMap[e.ilId] || '';
         ilcePuanMap[hn(e.ad) + '_' + hn(ilAd)] = { puan, id: e.id, ad: e.ad, il: ilAd };
+      }
+    });
+
+    // haritaEslesme'den topoAd+topoIl bazlı puanlar (ilçe seçilmeden kaydedilenler)
+    eslesmeEntities.forEach(e => {
+      if (!e.topoAd || !e.topoIl || !e.puan) return;
+      const key = hn(e.topoAd) + '_' + hn(e.topoIl);
+      if (!ilcePuanMap[key]) {
+        ilcePuanMap[key] = { puan: e.puan, id: null, ad: e.topoAd, il: e.topoIl };
       }
     });
 

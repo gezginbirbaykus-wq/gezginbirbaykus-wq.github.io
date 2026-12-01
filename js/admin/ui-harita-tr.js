@@ -184,11 +184,18 @@ export async function adminTrHaritaYukle() {
       btn.disabled = true; btn.textContent = 'Kaydediliyor...';
 
       try {
-        // İlçe seçildiyse puanını güncelle
-        if (ilceId) await container.ilce.update().execute(ilceId, { puan });
-
-        // İlçe seçilmese bile puanı yerel cache'e yaz (harita rengi için)
-        puanMap[seciliKey] = { puan, ilceId: ilceId || null };
+        // İlçe seçildiyse ilçe puanını güncelle
+        if (ilceId) {
+          await container.ilce.update().execute(ilceId, { puan });
+        } else {
+          // İlçe seçilmemişse haritaEslesme'ye topoAd+topoIl+puan kaydet
+          const propAd = seciliFeat.properties?.ilce_adi || '';
+          const propIl = seciliFeat.properties?.il_adi   || '';
+          const mevcut = puanMap[seciliKey];
+          await container.harita.save().execute(mevcut?.docId ?? null, {
+            topoAd: propAd, topoIl: propIl, puan, ulke: 'TR'
+          }).then(docId => { puanMap[seciliKey] = { puan, ilceId: null, docId }; });
+        }
         if (ilcelerById[ilceId]) ilcelerById[ilceId].puan = puan;
 
         // Haritada rengi güncelle
