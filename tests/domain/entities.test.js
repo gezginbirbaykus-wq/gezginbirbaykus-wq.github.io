@@ -38,7 +38,12 @@ test('Il: ulkeId olmadan hata fırlatır', () => {
 });
 
 test('Il: geçersiz plaka hata fırlatır', () => {
-  assert.throws(() => new Il({ ad: 'X', ulkeId: 'u1', plaka: 1000 }), /geçersiz/);
+  assert.throws(() => new Il({ ad: 'X', ulkeId: 'u1', plaka: 'GECERSIZ123ABC' }), /geçersiz/);
+});
+
+test('Il: string plaka (BG-01) kabul edilir', () => {
+  const i = new Il({ ad: 'X', ulkeId: 'u1', plaka: 'BG-01' });
+  assert.equal(i.plaka, 'BG-01');
 });
 
 test('Il: plaka boş string null olur', () => {
