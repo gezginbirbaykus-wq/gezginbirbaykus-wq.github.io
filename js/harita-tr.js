@@ -117,10 +117,22 @@ export async function haritaTrYukle() {
         layer.on('mouseover', e => {
           e.target.setStyle({ weight: 1.5, fillOpacity: 0.95, color: '#7a5540' });
           if (ad && tooltip) {
-            tooltip.innerHTML =
-              `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(puan)};margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.2);"></span>` +
-              `${ad}<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${il}</span>` +
-              (puan >= 4 ? '<span style="display:block;font-size:0.7rem;color:#27ae60;">→ içeriğe git</span>' : '');
+            tooltip.innerHTML = '';
+            const dot = document.createElement('span');
+            dot.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;background:${puanRenk(puan)};margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.2);`;
+            const adEl = document.createTextNode(ad);
+            const ilEl = document.createElement('span');
+            ilEl.style.cssText = 'display:block;font-size:0.71rem;color:#9B6240;font-weight:400;';
+            ilEl.textContent = il;
+            tooltip.appendChild(dot);
+            tooltip.appendChild(adEl);
+            tooltip.appendChild(ilEl);
+            if (puan >= 4) {
+              const git = document.createElement('span');
+              git.style.cssText = 'display:block;font-size:0.7rem;color:#27ae60;';
+              git.textContent = '→ içeriğe git';
+              tooltip.appendChild(git);
+            }
             tooltip.style.left = (e.originalEvent.clientX + 14) + 'px';
             tooltip.style.top  = (e.originalEvent.clientY - 10) + 'px';
             tooltip.style.display = 'block';
@@ -142,6 +154,9 @@ export async function haritaTrYukle() {
       style: () => ({ fillColor: 'transparent', fillOpacity: 0, color: '#6b4423', weight: 2, opacity: 1 }),
       interactive: false,
     }).addTo(harita);
+
+    harita.invalidateSize();
+    setTimeout(() => { harita.invalidateSize(); harita.setView([39.0, 35.0], 5.5); }, 400);
 
   } catch (err) {
     console.error('Türkiye harita hatası:', err);

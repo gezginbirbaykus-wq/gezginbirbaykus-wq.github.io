@@ -19,5 +19,8 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Bağımlılıkları yükle
+        run: npm ci --ignore-scripts
+
       - name: Testleri koş
         run: node --test "tests/**/*.test.js"

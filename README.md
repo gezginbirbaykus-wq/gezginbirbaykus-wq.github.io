@@ -95,3 +95,10 @@ node --test "tests/**/*.test.js"
 Firestore kurallarını güncellemek için:
 1. `firestore.rules` dosyasını düzenle
 2. Firebase Console → Firestore → Rules → yapıştır → Publish
+
+---
+
+## Teknik Dokümantasyon
+
+- [`docs/CLEAN_ARCHITECTURE.md`](docs/CLEAN_ARCHITECTURE.md) — Mimari kararlar
+- [`docs/KURULUM.md`](docs/KURULUM.md) — Firebase kurulum adımları

@@ -107,17 +107,40 @@ async function yukle() {
       }
 
       aramaBilgi.textContent = `${sonuclar.length} sonuç bulundu`;
-      aramaListe.innerHTML = sonuclar.map(s => `
-        <a href="${s.href}" class="arama-sonuc-item">
-          <div class="arama-foto">
-            ${s.foto ? `<img src="${s.foto}" alt="${s.ad}" />` : s.emoji}
-          </div>
-          <div class="arama-info">
-            <span class="arama-ad">${s.ad}</span>
-            ${s.alt ? `<span class="arama-alt">${s.alt}</span>` : ''}
-          </div>
-          <span class="arama-tip arama-tip-${s.tip}">${s.tip === 'ulke' ? 'Ülke' : s.tip === 'il' ? 'İl' : 'İlçe'}</span>
-        </a>`).join('');
+      aramaListe.innerHTML = '';
+      sonuclar.forEach(s => {
+        const a = document.createElement('a');
+        a.href = s.href;
+        a.className = 'arama-sonuc-item';
+
+        const fotoDiv = document.createElement('div');
+        fotoDiv.className = 'arama-foto';
+        if (s.foto) {
+          const img = document.createElement('img');
+          img.src = s.foto; img.alt = s.ad;
+          fotoDiv.appendChild(img);
+        } else {
+          fotoDiv.textContent = s.emoji;
+        }
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'arama-info';
+        const adEl = document.createElement('span');
+        adEl.className = 'arama-ad'; adEl.textContent = s.ad;
+        infoDiv.appendChild(adEl);
+        if (s.alt) {
+          const altEl = document.createElement('span');
+          altEl.className = 'arama-alt'; altEl.textContent = s.alt;
+          infoDiv.appendChild(altEl);
+        }
+
+        const tipEl = document.createElement('span');
+        tipEl.className = `arama-tip arama-tip-${s.tip}`;
+        tipEl.textContent = s.tip === 'ulke' ? 'Ülke' : s.tip === 'il' ? 'İl' : 'İlçe';
+
+        a.appendChild(fotoDiv); a.appendChild(infoDiv); a.appendChild(tipEl);
+        aramaListe.appendChild(a);
+      });
     });
 
     // ── Accordion ────────────────────────────────────────────────────────

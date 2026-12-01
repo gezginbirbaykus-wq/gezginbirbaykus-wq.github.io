@@ -115,9 +115,16 @@ export async function haritaSrbYukle() {
         layer.on('mouseover', e => {
           e.target.setStyle({ weight: 1.5, fillOpacity: 0.95, color: '#7a5540' });
           if (ad && srbTooltip) {
-            srbTooltip.innerHTML =
-              `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${srbFillColor(puan)};margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.2);"></span>` +
-              `${ad}<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${okrug}</span>`;
+            srbTooltip.innerHTML = '';
+            const dot = document.createElement('span');
+            dot.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;background:${srbFillColor(puan)};margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,0.2);`;
+            const adEl = document.createTextNode(ad);
+            const okrugEl = document.createElement('span');
+            okrugEl.style.cssText = 'display:block;font-size:0.71rem;color:#9B6240;font-weight:400;';
+            okrugEl.textContent = okrug;
+            srbTooltip.appendChild(dot);
+            srbTooltip.appendChild(adEl);
+            srbTooltip.appendChild(okrugEl);
             srbTooltip.style.left = (e.originalEvent.clientX + 14) + 'px';
             srbTooltip.style.top  = (e.originalEvent.clientY - 10) + 'px';
             srbTooltip.style.display = 'block';

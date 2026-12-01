@@ -36,6 +36,9 @@ export class Il {
     if (this.plaka && isNaN(Number(this.plaka)) && !/^[A-Z]{1,3}-\d+$/.test(String(this.plaka).toUpperCase())) {
       throw new Error('Plaka kodu geçersiz');
     }
+    if (this.plaka !== null && Number(this.plaka) === 0) {
+      throw new Error('Plaka kodu geçersiz');
+    }
   }
 
   static fromFirestore(docSnap) {

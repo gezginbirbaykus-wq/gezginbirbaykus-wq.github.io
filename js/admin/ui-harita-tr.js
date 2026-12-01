@@ -23,8 +23,8 @@ export async function adminTrHaritaYukle() {
   try {
     const [eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
       container.harita.get().execute('TR'),
-      fetch('./assets/ilce.geojson?v=2').then(r => r.json()),
-      fetch('./assets/il.geojson?v=2').then(r => r.json()),
+      fetch('./assets/ilce.geojson?v=2').then(r => { if (!r.ok) throw new Error(`ilce.geojson: ${r.status}`); return r.json(); }),
+      fetch('./assets/il.geojson?v=2').then(r => { if (!r.ok) throw new Error(`il.geojson: ${r.status}`); return r.json(); }),
     ]);
 
     // topoAd_topoIl → { puan, docId }
