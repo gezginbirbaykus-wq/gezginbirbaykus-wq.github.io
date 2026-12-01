@@ -32,9 +32,6 @@ export class FirebaseHaritaRepository extends IHaritaRepository {
     const snapshot = await getDocs(collection(this.db, collectionName));
     const sonuclar = [];
     snapshot.docs.forEach(d => {
-      const data = d.data();
-      // svgId veya shapeId olmayan bozuk kayıtları sessizce atla
-      if (!data.svgId && !data.shapeId) return;
       try {
         sonuclar.push(HaritaEslesme.fromFirestore(d, ulke));
       } catch (e) {
