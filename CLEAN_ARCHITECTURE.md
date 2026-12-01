@@ -52,13 +52,6 @@ js/
 ├── infrastructure/            # Infrastructure Layer
 │   └── DIContainer.js         # Dependency Injection Container
 │
-├── db/                        # CRUD Layer (Refactored)
-│   ├── ulkeler.js            # ✓ Clean Architecture kullanıyor
-│   ├── iller.js              # ✓ Clean Architecture kullanıyor
-│   ├── ilceler.js            # ✓ Clean Architecture kullanıyor
-│   └── harita.js             # ✓ Clean Architecture kullanıyor
-│
-├── firestore.js              # ✓ Clean Architecture kullanıyor
 └── ... (diğer dosyalar)
 ```
 
