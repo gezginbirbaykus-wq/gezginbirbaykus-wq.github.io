@@ -114,8 +114,9 @@ test('HaritaEslesme: ilceId olmadan da oluşturulur (sadece puan kaydı)', () =>
   assert.equal(e.puan, 4);
 });
 
-test('HaritaEslesme: svgId olmadan hata fırlatır', () => {
-  assert.throws(() => new HaritaEslesme({ puan: 4 }), /boş olamaz/);
+test('HaritaEslesme: svgId olmadan hata fırlatmaz (artık opsiyonel)', () => {
+  const e = new HaritaEslesme({ topoAd: 'Ayvalık', topoIl: 'Balıkesir', puan: 4 });
+  assert.equal(e.puan, 4);
 });
 
 test('HaritaEslesme: shapeId alan adı da desteklenir', () => {
