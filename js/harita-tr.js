@@ -25,18 +25,31 @@ export async function haritaTrYukle() {
   if (!yukleEl || !haritaEl) return;
 
   try {
-    const [eslesmeEntities, ilceGeo, ilGeo] = await Promise.all([
+    const [eslesmeEntities, ilcelerEntities, illerEntities, ilceGeo, ilGeo] = await Promise.all([
       container.harita.get().execute('TR'),
+      container.ilce.getAll().execute(),
+      container.il.getAll().execute(),
       fetch('./assets/ilce.geojson?v=2').then(r => { if (!r.ok) throw new Error(`ilce.geojson: ${r.status}`); return r.json(); }),
       fetch('./assets/il.geojson?v=2').then(r => { if (!r.ok) throw new Error(`il.geojson: ${r.status}`); return r.json(); }),
     ]);
+
+    // ilce adı → id eşleştirme (tıklayınca sayfaya gitmek için)
+    const illerMap = {};
+    illerEntities.forEach(e => { illerMap[e.id] = e.ad; });
+    const ilceIdMap = {}; // "ilce_hn_il_hn" → ilce id
+    ilcelerEntities.forEach(e => {
+      const ilAd = illerMap[e.ilId] || '';
+      ilceIdMap[hn(e.ad) + '_' + hn(ilAd)] = e.id;
+    });
 
     // topoAd_topoIl → { puan, id }
     const puanMap = {};
     eslesmeEntities.forEach(e => {
       if (!e.topoAd || !e.topoIl) return;
       const key = hn(e.topoAd) + '_' + hn(e.topoIl);
-      puanMap[key] = { puan: e.puan ?? 0, id: e.ilceId ?? null };
+      // ilceId yoksa isim eşleştirmesiyle bul
+      const ilceId = e.ilceId ?? ilceIdMap[key] ?? null;
+      puanMap[key] = { puan: e.puan ?? 0, id: ilceId };
     });
 
     // İstatistik
