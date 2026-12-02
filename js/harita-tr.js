@@ -42,6 +42,11 @@ export async function haritaTrYukle() {
       ilceIdMap[hn(e.ad) + '_' + hn(ilAd)] = e.id;
     });
 
+    // Debug: Burhaniye kontrolü
+    const _testKey = hn('Burhaniye') + '_' + hn('Balıkesir');
+    console.log('[harita-tr] burhaniye key:', _testKey, '→', ilceIdMap[_testKey] ?? 'BULUNAMADI');
+    console.log('[harita-tr] ilceIdMap toplam:', Object.keys(ilceIdMap).length);
+
     // topoAd_topoIl → { puan, id }
     const puanMap = {};
     eslesmeEntities.forEach(e => {
