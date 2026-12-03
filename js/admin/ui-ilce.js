@@ -72,23 +72,58 @@ function _renderListe(iller = []) {
     liste.innerHTML = '<p style="color:#6E6E63;font-size:0.9rem;">Henüz ilçe eklenmemiş.</p>';
     return;
   }
-  liste.innerHTML = _ilceler.map(ilce => {
+  liste.innerHTML = '';
+  _ilceler.forEach(ilce => {
     const il = iller.find(i => i.id === ilce.ilId);
     const puan = ilce.puan ?? 0;
     const renk = puanRenk(puan);
-    const puanEtiket = puan > 0 ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${renk};margin-right:4px;vertical-align:middle;"></span>${puan}` : '';
-    return `
-      <div class="list-item">
-        <div class="list-item-info">
-          <h4>${ilce.ad} ${puanEtiket ? `<small style="font-weight:400;font-size:0.8rem;">${puanEtiket}</small>` : ''}</h4>
-          <p>${il ? il.ad : ''}</p>
-        </div>
-        <div class="list-item-actions">
-          <button class="btn btn-secondary btn-sm" data-id="${ilce.id}" data-action="duzenle">Düzenle</button>
-          <button class="btn btn-danger btn-sm"    data-id="${ilce.id}" data-action="sil">Sil</button>
-        </div>
-      </div>`;
-  }).join('');
+
+    const item = document.createElement('div');
+    item.className = 'list-item';
+
+    const info = document.createElement('div');
+    info.className = 'list-item-info';
+
+    const h4 = document.createElement('h4');
+    h4.textContent = ilce.ad;
+    if (puan > 0) {
+      const small = document.createElement('small');
+      small.style.cssText = 'font-weight:400;font-size:0.8rem;';
+      const dot = document.createElement('span');
+      dot.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:50%;background:${renk};margin-right:4px;vertical-align:middle;`;
+      small.appendChild(dot);
+      small.appendChild(document.createTextNode(puan));
+      h4.appendChild(document.createTextNode(' '));
+      h4.appendChild(small);
+    }
+
+    const p = document.createElement('p');
+    p.textContent = il ? il.ad : '';
+
+    info.appendChild(h4);
+    info.appendChild(p);
+
+    const actions = document.createElement('div');
+    actions.className = 'list-item-actions';
+
+    const duzenleBtn = document.createElement('button');
+    duzenleBtn.className = 'btn btn-secondary btn-sm';
+    duzenleBtn.dataset.id = ilce.id;
+    duzenleBtn.dataset.action = 'duzenle';
+    duzenleBtn.textContent = 'Düzenle';
+
+    const silBtn = document.createElement('button');
+    silBtn.className = 'btn btn-danger btn-sm';
+    silBtn.dataset.id = ilce.id;
+    silBtn.dataset.action = 'sil';
+    silBtn.textContent = 'Sil';
+
+    actions.appendChild(duzenleBtn);
+    actions.appendChild(silBtn);
+    item.appendChild(info);
+    item.appendChild(actions);
+    liste.appendChild(item);
+  });
 
   liste.querySelectorAll('button[data-action="duzenle"]').forEach(btn =>
     btn.addEventListener('click', () => _duzenle(btn.dataset.id)));

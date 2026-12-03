@@ -116,7 +116,6 @@ async function yukle() {
           aramaListe.innerHTML = '';
           return;
         }
-
         aramaBilgi.textContent = `${sonuclar.length} sonuç bulundu`;
       aramaListe.innerHTML = '';
       sonuclar.forEach(s => {

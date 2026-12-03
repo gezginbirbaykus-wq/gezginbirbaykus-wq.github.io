@@ -115,15 +115,9 @@ async function yukle() {
   }
 }
 
-function metaAyarla(name, content) {
-  let el = document.querySelector(`meta[name="${name}"]`);
-  if (!el) { el = document.createElement('meta'); el.name = name; document.head.appendChild(el); }
   el.content = content;
 }
 
-function ogAyarla(property, content) {
-  let el = document.querySelector(`meta[property="${property}"]`);
-  if (!el) { el = document.createElement('meta'); el.setAttribute('property', property); document.head.appendChild(el); }
   el.content = content;
 }
 

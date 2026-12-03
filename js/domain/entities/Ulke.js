@@ -42,7 +42,8 @@ export class Ulke {
       fotograf: this.fotograf ?? null,
       aciklama: this.aciklama ?? '',
     };
-    if (this.kod) data.kod = this.kod;
+    if (this.kod)         data.kod         = this.kod;
+    if (this.olusturuldu) data.olusturuldu  = this.olusturuldu;
     return data;
   }
 }
