@@ -5,6 +5,7 @@
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { initTheme } from '../theme.js';
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
+import { metaAyarla, ogAyarla, canonicalAyarla } from '../utils/meta.js';
 
 initTheme();
 
@@ -35,14 +36,14 @@ async function yukle() {
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
     canonical.href = `https://gezginbirbaykus-wq.github.io/il.html?id=${ilId}`;
-    _ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/il.html?id=${ilId}`);
+    ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/il.html?id=${ilId}`);
 
     // Meta
-    _metaAyarla('description', `${il.ad} ilçeleri gezilecek yerler rehberi. Gezginbirbaykus ile ${il.ad} ilçelerini keşfet.`);
-    _ogAyarla('og:title',       `${il.ad} İlçeleri | Gezginbirbaykus`);
-    _ogAyarla('og:description', `${il.ad} ilçeleri gezilecek yerler rehberi.`);
+    metaAyarla('description', `${il.ad} ilçeleri gezilecek yerler rehberi. Gezginbirbaykus ile ${il.ad} ilçelerini keşfet.`);
+    ogAyarla('og:title',       `${il.ad} İlçeleri | Gezginbirbaykus`);
+    ogAyarla('og:description', `${il.ad} ilçeleri gezilecek yerler rehberi.`);
     if (il.kapakFotograf || il.fotograf) {
-      _ogAyarla('og:image', il.kapakFotograf || il.fotograf);
+      ogAyarla('og:image', il.kapakFotograf || il.fotograf);
     }
 
     // Hero
@@ -121,13 +122,13 @@ async function yukle() {
   }
 }
 
-function _metaAyarla(name, content) {
+function metaAyarla(name, content) {
   let el = document.querySelector(`meta[name="${name}"]`);
   if (!el) { el = document.createElement('meta'); el.name = name; document.head.appendChild(el); }
   el.content = content;
 }
 
-function _ogAyarla(property, content) {
+function ogAyarla(property, content) {
   let el = document.querySelector(`meta[property="${property}"]`);
   if (!el) { el = document.createElement('meta'); el.setAttribute('property', property); document.head.appendChild(el); }
   el.content = content;

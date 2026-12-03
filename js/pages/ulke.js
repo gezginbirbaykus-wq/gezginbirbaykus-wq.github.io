@@ -5,6 +5,7 @@
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { initTheme } from '../theme.js';
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
+import { metaAyarla, ogAyarla, canonicalAyarla } from '../utils/meta.js';
 
 initTheme();
 
@@ -33,15 +34,15 @@ async function yukle() {
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
     canonical.href = `https://gezginbirbaykus-wq.github.io/ulke.html?id=${ulkeId}`;
-    _ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/ulke.html?id=${ulkeId}`);
+    ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/ulke.html?id=${ulkeId}`);
 
     // Meta description
-    _metaAyarla('description', `${ulke.ad} illeri ve ilçeleri gezilecek yerler rehberi. Gezginbirbaykus ile keşfet.`);
+    metaAyarla('description', `${ulke.ad} illeri ve ilçeleri gezilecek yerler rehberi. Gezginbirbaykus ile keşfet.`);
 
     // OG etiketleri
-    _ogAyarla('og:title',       `${ulke.ad} Gezilecek Yerler | Gezginbirbaykus`);
-    _ogAyarla('og:description', `${ulke.ad} illeri ve ilçeleri gezilecek yerler rehberi.`);
-    if (ulke.fotograf) _ogAyarla('og:image', ulke.fotograf);
+    ogAyarla('og:title',       `${ulke.ad} Gezilecek Yerler | Gezginbirbaykus`);
+    ogAyarla('og:description', `${ulke.ad} illeri ve ilçeleri gezilecek yerler rehberi.`);
+    if (ulke.fotograf) ogAyarla('og:image', ulke.fotograf);
 
     // Hero — fotoğraf varsa göster
     document.getElementById('ulke-ad-yedek').textContent       = ulke.ad;
@@ -114,13 +115,13 @@ async function yukle() {
   }
 }
 
-function _metaAyarla(name, content) {
+function metaAyarla(name, content) {
   let el = document.querySelector(`meta[name="${name}"]`);
   if (!el) { el = document.createElement('meta'); el.name = name; document.head.appendChild(el); }
   el.content = content;
 }
 
-function _ogAyarla(property, content) {
+function ogAyarla(property, content) {
   let el = document.querySelector(`meta[property="${property}"]`);
   if (!el) { el = document.createElement('meta'); el.setAttribute('property', property); document.head.appendChild(el); }
   el.content = content;

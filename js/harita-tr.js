@@ -4,14 +4,11 @@
  */
 import { getContainer } from './infrastructure/DIContainer.js';
 import { normalizeAd } from './admin/utils.js';
+import { puanRenk } from './utils/renk.js';
 
 const container = getContainer();
 let _yuklendi = false;
-
 function hn(ad) { return normalizeAd(ad); }
-
-const RENK = { 5: '#1a7a3a', 4: '#4CAF50', 3: '#8BC34A', 2: '#FFC107', 1: '#FF7043', 0: '#d8d4ce' };
-function puanRenk(p) { return RENK[p] ?? RENK[0]; }
 
 export async function haritaTrYukle() {
   if (_yuklendi) {

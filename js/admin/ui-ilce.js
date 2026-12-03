@@ -4,6 +4,7 @@
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { uploadAlaniBagla, fotoKaldir, icerikFotoYukle, kirpmaAc } from './upload.js';
+import { puanRenk } from '../utils/renk.js';
 import { editorDoldur, editorSifirla } from './editor.js';
 import { goster } from './utils.js';
 import { getIller } from './ui-il.js';
@@ -74,8 +75,8 @@ function _renderListe(iller = []) {
   liste.innerHTML = _ilceler.map(ilce => {
     const il = iller.find(i => i.id === ilce.ilId);
     const puan = ilce.puan ?? 0;
-    const puanRenk = puan === 5 ? '#1a7a3a' : puan === 4 ? '#4CAF50' : puan === 3 ? '#8BC34A' : puan === 2 ? '#FFC107' : puan === 1 ? '#FF7043' : '#ccc';
-    const puanEtiket = puan > 0 ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${puanRenk};margin-right:4px;vertical-align:middle;"></span>${puan}` : '';
+    const renk = puanRenk(puan);
+    const puanEtiket = puan > 0 ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${renk};margin-right:4px;vertical-align:middle;"></span>${puan}` : '';
     return `
       <div class="list-item">
         <div class="list-item-info">

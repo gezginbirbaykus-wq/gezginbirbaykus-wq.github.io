@@ -6,6 +6,7 @@
 import { getContainer } from '../infrastructure/DIContainer.js';
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 import { initTheme } from '../theme.js';
+import { metaAyarla, ogAyarla, canonicalAyarla } from '../utils/meta.js';
 
 initTheme();
 
@@ -50,10 +51,10 @@ async function yukle() {
   metaDesc.content = aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi ve tanıtımı.`;
 
   // OG etiketleri
-  _ogAyarla('og:title',       `${ilce.ad} Gezilecek Yerler | Gezginbirbaykus`);
-  _ogAyarla('og:description', aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi.`);
-  if (ilce.kapakFotograf)   _ogAyarla('og:image', ilce.kapakFotograf);
-  else if (ilce.fotograf)  _ogAyarla('og:image', ilce.fotograf);
+  ogAyarla('og:title',       `${ilce.ad} Gezilecek Yerler | Gezginbirbaykus`);
+  ogAyarla('og:description', aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi.`);
+  if (ilce.kapakFotograf)   ogAyarla('og:image', ilce.kapakFotograf);
+  else if (ilce.fotograf)  ogAyarla('og:image', ilce.fotograf);
 
   // Hero
   if (ilce.kapakFotograf) {
@@ -120,8 +121,8 @@ async function yukle() {
           ulkeLink.textContent = ulke.ad;
           ulkeLink.href        = `./ulke.html?id=${il.ulkeId}`;
           document.title = `${ilce.ad} Gezilecek Yerler | ${il.ad}, ${ulke.ad} | Gezginbirbaykus`;
-          _ogAyarla('og:title',       `${ilce.ad} Gezilecek Yerler | ${il.ad}`);
-          _ogAyarla('og:description', aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi.`);
+          ogAyarla('og:title',       `${ilce.ad} Gezilecek Yerler | ${il.ad}`);
+          ogAyarla('og:description', aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi.`);
       }
     }
   }
@@ -160,16 +161,6 @@ async function yukle() {
     if (yukleniyor) yukleniyor.innerHTML =
       `<div class="empty-state"><div class="owl-icon">🦉</div><p>Bir hata oluştu. Lütfen sayfayı yenileyin.</p></div>`;
   }
-}
-
-function _ogAyarla(property, content) {
-  let el = document.querySelector(`meta[property="${property}"]`);
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute('property', property);
-    document.head.appendChild(el);
-  }
-  el.content = content;
 }
 
 yukle();
