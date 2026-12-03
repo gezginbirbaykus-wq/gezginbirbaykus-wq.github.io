@@ -18,6 +18,7 @@ export async function ulkeleriYukle() {
     ad:       e.ad,
     fotograf: e.fotograf,
     aciklama: e.aciklama,
+    kod:      e.kod || null,
   }));
   _ulkeler.sort((a, b) => {
     const aTr = a.ad.replace(/^\W+/, '').toLowerCase().startsWith('türkiye');
@@ -82,6 +83,7 @@ function _formOlaylariBagla(onKayit) {
       const data = {
         ad:       document.getElementById('ulke-ad').value.trim(),
         fotograf: document.getElementById('ulke-fotograf').value,
+        kod:      document.getElementById('ulke-kod')?.value.trim().toUpperCase() || null,
         aciklama: document.getElementById('ulke-aciklama')?.value.trim() ?? (editId ? (_ulkeler.find(u => u.id === editId)?.aciklama ?? '') : ''),
       };
 
@@ -113,6 +115,8 @@ function _duzenle(id) {
   document.getElementById('ulke-edit-id').value  = id;
   document.getElementById('ulke-ad').value       = ulke.ad || '';
   document.getElementById('ulke-fotograf').value = ulke.fotograf || '';
+  const kodEl = document.getElementById('ulke-kod');
+  if (kodEl) kodEl.value = ulke.kod || '';
   const aciklamaEl = document.getElementById('ulke-aciklama');
   if (aciklamaEl) aciklamaEl.value = ulke.aciklama || '';
 
