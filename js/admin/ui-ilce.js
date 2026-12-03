@@ -187,10 +187,14 @@ function _formOlaylariBagla(getIller, getUlkeler, onKayit) {
 
     try {
       const durumRadio = document.querySelector('input[name="ilce-durum"]:checked');
+      const durum = durumRadio ? durumRadio.value : 'gezilmedi';
+      // durum → puan eşlemesi (entity ile tutarlı)
+      const otoPuan = durum === 'gezildi' ? 5 : durum === 'kismen' ? 3 : durum === 'gecildi' ? 1 : 0;
       const data = {
         ilId:           document.getElementById('ilce-il').value,
         ad:             document.getElementById('ilce-ad').value.trim(),
-        durum:          durumRadio ? durumRadio.value : 'gezilmedi',
+        durum,
+        puan:           otoPuan,
         aciklama:       document.getElementById('ilce-aciklama').value.trim(),
         fotograf:       document.getElementById('ilce-fotograf').value,
         kapakFotograf:  document.getElementById('ilce-kapak-fotograf').value,

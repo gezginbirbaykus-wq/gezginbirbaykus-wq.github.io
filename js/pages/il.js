@@ -6,6 +6,7 @@ import { getContainer } from '../infrastructure/DIContainer.js';
 import { initTheme } from '../theme.js';
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 import { metaAyarla, ogAyarla, canonicalAyarla } from '../utils/meta.js';
+import { guvenliUrl } from '../utils/url.js';
 
 initTheme();
 
@@ -99,7 +100,7 @@ async function yukle() {
       inner.className = 'story-inner';
       if (ilce.fotograf) {
         const img = document.createElement('img');
-        img.src = DOMPurify.sanitize(ilce.fotograf);
+        img.src = guvenliUrl(ilce.fotograf);
         img.alt = ilce.ad;
         img.loading = 'lazy';
         inner.appendChild(img);

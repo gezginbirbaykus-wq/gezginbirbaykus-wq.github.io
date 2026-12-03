@@ -8,6 +8,7 @@ import { goster } from './utils.js';
 
 const container = getContainer();
 let _iller = [];
+let _onKayitRef = null;
 
 // ── Dışa açık API ─────────────────────────────────────────────────────────
 
@@ -31,6 +32,9 @@ export function getIller() {
 
 export function ilFormBagla(getUlkeler, onKayit) {
   _uploadBagla();
+  _formOlaylariBagla(getUlkeler, onKayit);
+  _onKayitRef = onKayit; // sil işleminde de kullanmak için
+}
   _formOlaylariBagla(getUlkeler, onKayit);
 }
 
@@ -147,6 +151,7 @@ async function _sil(id) {
   try {
     await container.il.delete().execute(id);
     await illeriYukle();
+    if (_onKayitRef) _onKayitRef(); // select'leri güncelle
     goster('il-alert', 'İl silindi.');
   } catch (err) {
     goster('il-alert', 'Hata: ' + err.message, 'error');

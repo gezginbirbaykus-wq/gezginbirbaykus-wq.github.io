@@ -6,7 +6,7 @@
  */
 import { getContainer } from './infrastructure/DIContainer.js';
 import { initTheme } from './theme.js';
-import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
+import { guvenliUrl } from './utils/url.js';
 
 initTheme();
 
@@ -128,7 +128,7 @@ async function yukle() {
         fotoDiv.className = 'arama-foto';
         if (s.foto) {
           const img = document.createElement('img');
-          img.src = DOMPurify.sanitize(s.foto); img.alt = s.ad;
+          img.src = guvenliUrl(s.foto); img.alt = s.ad;
           fotoDiv.appendChild(img);
         } else {
           fotoDiv.textContent = s.emoji;
@@ -194,7 +194,7 @@ async function yukle() {
             <div id="h-yukle" style="display:flex;align-items:center;justify-content:center;height:460px;gap:12px;color:var(--brown-60);">
               <div class="spinner"></div><p>Harita yükleniyor...</p>
             </div>
-            <div id="h-leaflet" style="display:none;height:460px;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);"></div>
+            <div id="h-leaflet" style="display:none;height:460px;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);" role="region" aria-label="Türkiye ilçe haritası"></div>
           </div>`;
       } else if (isSirbistan) {
         haritaHTML = `
@@ -215,7 +215,7 @@ async function yukle() {
             <div id="srb-yukle" style="display:flex;align-items:center;justify-content:center;height:400px;gap:12px;color:var(--brown-60);">
               <div class="spinner"></div><p>Harita yükleniyor...</p>
             </div>
-            <div id="srb-leaflet" style="display:none;height:400px;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);"></div>
+            <div id="srb-leaflet" style="display:none;height:400px;border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);" role="region" aria-label="Sırbistan belediye haritası"></div>
           </div>`;
       }
 

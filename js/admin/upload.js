@@ -50,7 +50,12 @@ export function uploadAlaniBagla(inputId, imgId, previewId, areaId, hiddenId, or
     const dosya = input.files[0];
     if (!dosya) return;
 
+    // Erken boyut/format kontrolü — kırpma ekranından önce
+    if (dosya.size > MAX_BOYUT) { alert('Dosya 5MB\'dan büyük olamaz'); input.value = ''; return; }
+    if (!IZIN_FORMAT.includes(dosya.type)) { alert('Sadece JPG, PNG, WebP yüklenebilir'); input.value = ''; return; }
+
     const reader = new FileReader();
+    reader.onerror = () => { alert('Dosya okunamadı'); input.value = ''; };
     reader.onload = ev => {
       kirpmaAc(ev.target.result, oran, async url => {
         document.getElementById(hiddenId).value  = url;

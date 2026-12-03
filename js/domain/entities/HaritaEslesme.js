@@ -54,10 +54,10 @@ export class HaritaEslesme {
 
   toFirestore() {
     const data = {
-      svgId:  this.svgId,
-      ulke:   this.ulke,
-      puan:   this.puan,
+      ulke:  this.ulke,
+      puan:  this.puan,
     };
+    if (this.svgId !== null && this.svgId !== undefined) data.svgId = this.svgId;
     if (this.ilceId)    data.ilceId    = this.ilceId;
     if (this.topoAd)    data.topoAd    = this.topoAd;
     if (this.topoIl)    data.topoIl    = this.topoIl;

@@ -6,6 +6,7 @@ import { getContainer } from '../infrastructure/DIContainer.js';
 import { initTheme } from '../theme.js';
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 import { metaAyarla, ogAyarla, canonicalAyarla } from '../utils/meta.js';
+import { guvenliUrl } from '../utils/url.js';
 
 initTheme();
 
@@ -49,6 +50,13 @@ async function yukle() {
     document.getElementById('ulke-aciklama-yedek').textContent = ulke.aciklama || '';
     document.getElementById('ulke-hero').style.display         = '';
     document.getElementById('iller-baslik').textContent        = `${ulke.ad} — İller`;
+
+    // Fotoğraflı hero için de başlık/açıklama doldur
+    const ulkeAdEl = document.getElementById('ulke-ad');
+    const ulkeAciklamaEl = document.getElementById('ulke-aciklama');
+    if (ulkeAdEl) ulkeAdEl.textContent = ulke.ad;
+    if (ulkeAciklamaEl) ulkeAciklamaEl.textContent = ulke.aciklama || '';
+
     if (ulke.fotograf) {
       const kapakImg = document.getElementById('ulke-kapak-foto');
       if (kapakImg) { kapakImg.src = ulke.fotograf; kapakImg.alt = ulke.ad; }
@@ -85,7 +93,7 @@ async function yukle() {
       inner.className = 'story-inner';
       if (il.fotograf) {
         const img = document.createElement('img');
-        img.src = DOMPurify.sanitize(il.fotograf);
+        img.src = guvenliUrl(il.fotograf);
         img.alt = il.ad;
         img.loading = 'lazy';
         inner.appendChild(img);

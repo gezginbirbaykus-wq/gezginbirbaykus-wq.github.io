@@ -40,6 +40,7 @@ async function yukle() {
   document.title = `${ilce.ad} Gezilecek Yerler — Gezginbirbaykus`;
   document.getElementById('bc-ilce').textContent = ilce.ad;
   canonicalAyarla(`https://gezginbirbaykus-wq.github.io/ilce.html?id=${ilceId}`);
+  ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/ilce.html?id=${ilceId}`);
 
   // Meta description
   let metaDesc = document.querySelector('meta[name="description"]');
@@ -73,10 +74,11 @@ async function yukle() {
   document.getElementById('ilce-icerik').style.display = '';
   document.getElementById('yukleniyor').style.display  = 'none';
 
-  // Tanıtım yazısı — HTML içerik + [foto:N] desteği
+  // Tanıtım yazısı — önce tüm HTML'i sanitize et, sonra [foto:N] replace
   const aciklamaEl = document.getElementById('ilce-aciklama');
   aciklamaEl.innerHTML = '';
-  const parcalar = (ilce.aciklama || '').split(/(\[foto:\d+\])/g);
+  const temizAciklama = DOMPurify.sanitize(ilce.aciklama || '');
+  const parcalar = temizAciklama.split(/(\[foto:\d+\])/g);
   parcalar.forEach(parca => {
     const fotoMatch = parca.match(/^\[foto:(\d+)\]$/);
     if (fotoMatch) {
@@ -95,7 +97,7 @@ async function yukle() {
     } else if (parca) {
       const div = document.createElement('div');
       div.className = 'ilce-description';
-      div.innerHTML = DOMPurify.sanitize(parca);
+      div.innerHTML = parca; // zaten yukarıda sanitize edildi
       aciklamaEl.appendChild(div);
     }
   });
@@ -137,6 +139,7 @@ async function yukle() {
       const haritaWrapper = document.getElementById('harita-wrapper');
       const iframe = document.createElement('iframe');
       iframe.src             = url;
+      iframe.title           = `${ilce.ad} Haritası`;
       iframe.allowFullscreen = true;
       iframe.loading         = 'lazy';
       haritaWrapper.innerHTML = '';
@@ -149,9 +152,16 @@ async function yukle() {
   if (ilce.instagram) {
     const igBolum = document.getElementById('instagram-bolum');
     const igBtn   = document.getElementById('instagram-btn');
-    igBtn.href    = ilce.instagram.startsWith('http')
-      ? ilce.instagram
-      : `https://instagram.com/${ilce.instagram.replace('@', '')}`;
+    const igVal   = ilce.instagram.trim();
+    let igUrl;
+    if (igVal.startsWith('https://') || igVal.startsWith('http://')) {
+      igUrl = igVal;
+    } else {
+      // @kullanici veya kullanici → URL'ye çevir
+      const handle = igVal.replace(/^@/, '').replace(/^instagram\.com\//, '');
+      igUrl = `https://instagram.com/${handle}`;
+    }
+    igBtn.href = igUrl;
     igBolum.style.display = '';
   }
 

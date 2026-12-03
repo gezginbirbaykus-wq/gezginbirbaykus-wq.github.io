@@ -3,44 +3,47 @@ rules_version = '2';
 // Gezginbirbaykus — Firestore Güvenlik Kuralları
 //
 // Okuma: Herkes (ziyaretçiler site içeriğini görebilir)
-// Yazma: Yalnızca Firebase Auth ile giriş yapmış kullanıcı
-//        (pratik olarak tek admin hesabısın)
+// Yazma: Yalnızca belirli admin e-postası
 //
-// Bu dosyayı değiştirirsen Firebase Console → Firestore → Rules
-// sekmesine yapıştırıp "Publish" butonuna bas.
+// ÖNEMLI: ADMIN_EMAIL'i kendi admin e-postanla değiştir.
+// Firebase Console → Firestore → Rules → Publish butonuna bas.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── İçerik koleksiyonları (herkese okunabilir, sadece auth'a yazılabilir)
+    // Admin e-postası — BU SATIRI KENDİ E-POSTANLA GÜNCELLE
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.email == "ADMIN_EMAIL_BURAYA_YAZ";
+    }
 
     match /ulkeler/{docId} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     match /iller/{docId} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     match /ilceler/{docId} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     match /haritaEslesme/{docId} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     match /srbHaritaEslesme/{docId} {
       allow read:  if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
-    // ── Tanımsız koleksiyonlara erişimi kapat (güvenlik için)
-    // Not: Yeni koleksiyon eklenirse buraya da eklenmeli, aksi halde erişim kapalı kalır.
+    // Tanımsız koleksiyonlara erişimi kapat
+    // Not: Yeni koleksiyon eklenirse buraya da eklenmeli.
     match /{document=**} {
       allow read, write: if false;
     }

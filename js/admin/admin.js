@@ -146,7 +146,11 @@ document.addEventListener('click', e => {
 });
 
 // ── Başlat ────────────────────────────────────────────────────────────────
+let _baslatildi = false;
+
 async function _baslat() {
+  if (_baslatildi) return;
+  _baslatildi = true;
   editorBagla();
 
   await Promise.all([ulkeleriYukle(), illeriYukle(), ilceleriYukle()]);

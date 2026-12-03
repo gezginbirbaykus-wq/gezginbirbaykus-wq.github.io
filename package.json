@@ -5,9 +5,5 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\""
-  },
-  "devDependencies": {
-    "sharp": "^0.35.6",
-    "simplify-geojson": "^1.0.5"
   }
 }
