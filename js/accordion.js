@@ -25,7 +25,8 @@ async function yukle() {
     const ulkeler = ulkelerEntities.map(e => ({
       id: e.id,
       ad: e.ad,
-      fotograf: e.fotograf
+      fotograf: e.fotograf,
+      kod: e.kod || null
     }));
 
     const iller = illerEntities.map(e => ({
@@ -67,7 +68,9 @@ async function yukle() {
     const aramaListe    = document.getElementById('arama-liste');
     const aramaBilgi    = document.getElementById('arama-bilgi');
 
-    // O(1) lookup için Map'ler
+    if (!aramaInput || !aramaSonuclar || !aramaListe || !aramaBilgi) {
+      console.warn('Arama elementleri bulunamadı');
+    } else {
     const ulkeMap = new Map(ulkeler.map(u => [u.id, u]));
     const ilMap   = new Map(iller.map(i => [i.id, i]));
 
@@ -150,7 +153,8 @@ async function yukle() {
         aramaListe.appendChild(a);
       });
       }, 150); // debounce
-    });
+    }); // aramaInput event listener
+    } // null kontrolü sonu
 
     // ── Accordion ────────────────────────────────────────────────────────
     ulkeler.forEach((ulke, ulkeIndex) => {

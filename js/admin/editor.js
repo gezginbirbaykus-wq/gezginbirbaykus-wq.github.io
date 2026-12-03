@@ -13,6 +13,7 @@ export function editorBagla() {
   const fontSelect  = document.getElementById(fontSelectId);
   const puntoSelect = document.getElementById(puntoSelectId);
   if (!editor) return;
+  if (!hidden) { console.error('Editor hidden input bulunamadı:', hiddenId); return; }
 
   const sync = () => { hidden.value = editor.innerHTML; };
 

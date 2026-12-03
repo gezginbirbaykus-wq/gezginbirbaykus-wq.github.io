@@ -4,6 +4,7 @@
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { initTheme } from '../theme.js';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 
 initTheme();
 
@@ -29,6 +30,12 @@ async function yukle() {
 
     document.title = `${il.ad} İlçeleri | Gezginbirbaykus`;
     document.getElementById('bc-il').textContent = il.ad;
+
+    // Canonical'ı dinamik güncelle
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+    canonical.href = `https://gezginbirbaykus-wq.github.io/il.html?id=${ilId}`;
+    _ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/il.html?id=${ilId}`);
 
     // Meta
     _metaAyarla('description', `${il.ad} ilçeleri gezilecek yerler rehberi. Gezginbirbaykus ile ${il.ad} ilçelerini keşfet.`);
@@ -79,15 +86,33 @@ async function yukle() {
 
     ilceler.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
-    liste.innerHTML = ilceler.map(ilce => `
-      <a href="./ilce.html?id=${ilce.id}" class="story-card">
-        <div class="story-ring">
-          <div class="story-inner">
-            ${ilce.fotograf ? `<img src="${ilce.fotograf}" alt="${ilce.ad}" loading="lazy" />` : '📍'}
-          </div>
-        </div>
-        <span class="story-name">${ilce.ad}</span>
-      </a>`).join('');
+    liste.innerHTML = '';
+    ilceler.forEach(ilce => {
+      const a = document.createElement('a');
+      a.href = `./ilce.html?id=${encodeURIComponent(ilce.id)}`;
+      a.className = 'story-card';
+
+      const ring = document.createElement('div');
+      ring.className = 'story-ring';
+      const inner = document.createElement('div');
+      inner.className = 'story-inner';
+      if (ilce.fotograf) {
+        const img = document.createElement('img');
+        img.src = DOMPurify.sanitize(ilce.fotograf);
+        img.alt = ilce.ad;
+        img.loading = 'lazy';
+        inner.appendChild(img);
+      } else { inner.textContent = '📍'; }
+      ring.appendChild(inner);
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'story-name';
+      nameEl.textContent = ilce.ad;
+
+      a.appendChild(ring);
+      a.appendChild(nameEl);
+      liste.appendChild(a);
+    });
 
   } catch (err) {
     console.error('İl sayfası yüklenemedi:', err);

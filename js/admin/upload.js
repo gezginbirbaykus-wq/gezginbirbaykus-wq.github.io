@@ -106,8 +106,8 @@ export async function icerikFotoYukle(dosyalar, mevcut, onGuncelle) {
           mevcut.push(url);
           onGuncelle([...mevcut]);
         }, resolve);
-        // resolve() burada çağrılmıyor — kirpmaAcVeBekle içinde çağrılıyor
       };
+      reader.onerror = () => resolve(); // hata olursa döngü takılmasın
       reader.readAsDataURL(dosya);
     });
   }
@@ -199,9 +199,9 @@ export async function kirpmaUygula() {
     const blob   = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
     const dosya  = new File([blob], 'kirpilmis.jpg', { type: 'image/jpeg' });
     const url    = await cloudinaryYukle(dosya);
-    kirpmaKapat();
-    if (_kirpmaCallback) await _kirpmaCallback(url);
-    _kirpmaCallback = null;
+    const cb = _kirpmaCallback; // callback'i önce sakla
+    kirpmaKapat();              // sonra kapat (null yapar)
+    if (cb) await cb(url);      // saklanan callback'i çağır
   } catch (err) {
     alert('Hata: ' + err.message);
   } finally {

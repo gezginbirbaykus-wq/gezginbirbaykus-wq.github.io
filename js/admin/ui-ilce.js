@@ -6,6 +6,7 @@ import { getContainer } from '../infrastructure/DIContainer.js';
 import { uploadAlaniBagla, fotoKaldir, icerikFotoYukle, kirpmaAc } from './upload.js';
 import { editorDoldur, editorSifirla } from './editor.js';
 import { goster } from './utils.js';
+import { getIller } from './ui-il.js';
 
 const container = getContainer();
 
@@ -33,7 +34,7 @@ export async function ilceleriYukle(filtreIlId = '') {
     instagram:      e.instagram,
   }));
   _ilceler.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-  _renderListe();
+  _renderListe(getIller());
 }
 
 export function getIlceler() {

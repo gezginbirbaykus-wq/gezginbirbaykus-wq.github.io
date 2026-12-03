@@ -61,7 +61,7 @@ export async function haritaTrYukle() {
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     const bar = (id, w)   => { const el = document.getElementById(id); if (el) el.style.width = w; };
-    const T = ilceGeo.features.length;
+    const T = ilceGeo.features.length || 1; // sıfıra bölmeyi önle
     set('sayi-p5', sayilar[5]); set('sayi-p4', sayilar[4]); set('sayi-p3', sayilar[3]);
     set('sayi-p2', sayilar[2]); set('sayi-p1', sayilar[1]); set('sayi-toplam', T);
     const toplamPuan = Object.entries(sayilar).reduce((acc, [p, s]) => acc + parseInt(p) * s, 0);

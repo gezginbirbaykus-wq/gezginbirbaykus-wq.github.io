@@ -4,6 +4,7 @@
  */
 import { getContainer } from '../infrastructure/DIContainer.js';
 import { initTheme } from '../theme.js';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 
 initTheme();
 
@@ -28,6 +29,12 @@ async function yukle() {
     document.title = `${ulke.ad} Gezilecek Yerler | Gezginbirbaykus`;
     document.getElementById('bc-ulke').textContent = ulke.ad;
 
+    // Canonical güncelle
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+    canonical.href = `https://gezginbirbaykus-wq.github.io/ulke.html?id=${ulkeId}`;
+    _ogAyarla('og:url', `https://gezginbirbaykus-wq.github.io/ulke.html?id=${ulkeId}`);
+
     // Meta description
     _metaAyarla('description', `${ulke.ad} illeri ve ilçeleri gezilecek yerler rehberi. Gezginbirbaykus ile keşfet.`);
 
@@ -36,13 +43,20 @@ async function yukle() {
     _ogAyarla('og:description', `${ulke.ad} illeri ve ilçeleri gezilecek yerler rehberi.`);
     if (ulke.fotograf) _ogAyarla('og:image', ulke.fotograf);
 
-    // Hero
+    // Hero — fotoğraf varsa göster
     document.getElementById('ulke-ad-yedek').textContent       = ulke.ad;
     document.getElementById('ulke-aciklama-yedek').textContent = ulke.aciklama || '';
-    document.getElementById('ulke-kapak-hero').style.display   = 'none';
-    document.getElementById('ulke-hero-no-foto').style.display = '';
     document.getElementById('ulke-hero').style.display         = '';
     document.getElementById('iller-baslik').textContent        = `${ulke.ad} — İller`;
+    if (ulke.fotograf) {
+      const kapakImg = document.getElementById('ulke-kapak-foto');
+      if (kapakImg) { kapakImg.src = ulke.fotograf; kapakImg.alt = ulke.ad; }
+      document.getElementById('ulke-kapak-hero').style.display   = '';
+      document.getElementById('ulke-hero-no-foto').style.display = 'none';
+    } else {
+      document.getElementById('ulke-kapak-hero').style.display   = 'none';
+      document.getElementById('ulke-hero-no-foto').style.display = '';
+    }
 
     // İller listesi
     const liste         = document.getElementById('il-listesi');
@@ -58,16 +72,40 @@ async function yukle() {
 
     iller.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
-    liste.innerHTML = iller.map(il => `
-      <a href="./il.html?id=${il.id}" class="story-card">
-        <div class="story-ring">
-          <div class="story-inner">
-            ${il.fotograf ? `<img src="${il.fotograf}" alt="${il.ad}" loading="lazy" />` : '🏙️'}
-          </div>
-        </div>
-        <span class="story-name">${il.ad}</span>
-        ${il.plaka ? `<span class="story-plaka">${il.plaka}</span>` : ''}
-      </a>`).join('');
+    liste.innerHTML = '';
+    iller.forEach(il => {
+      const a = document.createElement('a');
+      a.href = `./il.html?id=${encodeURIComponent(il.id)}`;
+      a.className = 'story-card';
+
+      const ring = document.createElement('div');
+      ring.className = 'story-ring';
+      const inner = document.createElement('div');
+      inner.className = 'story-inner';
+      if (il.fotograf) {
+        const img = document.createElement('img');
+        img.src = DOMPurify.sanitize(il.fotograf);
+        img.alt = il.ad;
+        img.loading = 'lazy';
+        inner.appendChild(img);
+      } else { inner.textContent = '🏙️'; }
+      ring.appendChild(inner);
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'story-name';
+      nameEl.textContent = il.ad;
+
+      a.appendChild(ring);
+      a.appendChild(nameEl);
+
+      if (il.plaka) {
+        const plakaEl = document.createElement('span');
+        plakaEl.className = 'story-plaka';
+        plakaEl.textContent = il.plaka;
+        a.appendChild(plakaEl);
+      }
+      liste.appendChild(a);
+    });
 
   } catch (err) {
     console.error('Ülke sayfası yüklenemedi:', err);
