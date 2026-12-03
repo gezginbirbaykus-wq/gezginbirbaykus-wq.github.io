@@ -33,9 +33,7 @@ export function getIller() {
 export function ilFormBagla(getUlkeler, onKayit) {
   _uploadBagla();
   _formOlaylariBagla(getUlkeler, onKayit);
-  _onKayitRef = onKayit; // sil işleminde de kullanmak için
-}
-  _formOlaylariBagla(getUlkeler, onKayit);
+  _onKayitRef = onKayit;
 }
 
 /** Ülke select'ini doldur. */
