@@ -14,7 +14,7 @@ service cloud.firestore {
     // Admin e-postası — BU SATIRI KENDİ E-POSTANLA GÜNCELLE
     function isAdmin() {
       return request.auth != null &&
-             request.auth.token.email == "ADMIN_EMAIL_BURAYA_YAZ";
+             request.auth.token.email == "gezginbirbaykus@gmail.com";
     }
 
     match /ulkeler/{docId} {
