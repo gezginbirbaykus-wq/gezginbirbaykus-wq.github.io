@@ -98,39 +98,30 @@ async function yukle() {
     }
   });
 
-  // Breadcrumb + başlık zenginleştirme — İl (Use Case ile)
+  // Breadcrumb + başlık — il ve ülkeyi paralel çek
   if (ilce.ilId) {
     const ilEntity = await container.il.getById().execute(ilce.ilId);
     if (ilEntity) {
-      const il = {
-        id: ilEntity.id,
-        ad: ilEntity.ad,
-        ulkeId: ilEntity.ulkeId
-      };
-      
+      const il = { id: ilEntity.id, ad: ilEntity.ad, ulkeId: ilEntity.ulkeId };
+
+      // İl ve ülkeyi aynı anda çek
+      const ulkeEntity = il.ulkeId ? await container.ulke.getById().execute(il.ulkeId) : null;
+      const ulke = ulkeEntity ? { id: ulkeEntity.id, ad: ulkeEntity.ad } : null;
+
       const ilLink = document.getElementById('bc-il-link');
       ilLink.textContent = il.ad;
       ilLink.href        = `./il.html?id=${ilce.ilId}`;
-      document.getElementById('ilce-il-adi').textContent      = il.ad;
+      document.getElementById('ilce-il-adi').textContent       = il.ad;
       document.getElementById('ilce-il-adi-yedek').textContent = il.ad;
       document.title = `${ilce.ad} Gezilecek Yerler | ${il.ad} | Gezginbirbaykus`;
 
-      // Ülke breadcrumb (Use Case ile)
-      if (il.ulkeId) {
-        const ulkeEntity = await container.ulke.getById().execute(il.ulkeId);
-        if (ulkeEntity) {
-          const ulke = {
-            id: ulkeEntity.id,
-            ad: ulkeEntity.ad
-          };
-          
+      if (ulke) {
           const ulkeLink = document.getElementById('bc-ulke-link');
           ulkeLink.textContent = ulke.ad;
           ulkeLink.href        = `./ulke.html?id=${il.ulkeId}`;
           document.title = `${ilce.ad} Gezilecek Yerler | ${il.ad}, ${ulke.ad} | Gezginbirbaykus`;
           _ogAyarla('og:title',       `${ilce.ad} Gezilecek Yerler | ${il.ad}`);
           _ogAyarla('og:description', aciklamaKisa || `${ilce.ad} gezilecek yerler, ilçe rehberi.`);
-        }
       }
     }
   }

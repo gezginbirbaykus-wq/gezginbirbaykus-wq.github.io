@@ -107,8 +107,11 @@ export async function haritaTrYukle() {
       }
     });
     const tooltipGizle = () => { if (tooltip) tooltip.style.display = 'none'; };
-    window.addEventListener('scroll', tooltipGizle, { passive: true });
+    const scrollHandler = () => tooltipGizle();
+    window.addEventListener('scroll', scrollHandler, { passive: true });
     haritaEl.addEventListener('mouseleave', tooltipGizle);
+    // Sayfa kapanınca temizle
+    window.addEventListener('pagehide', () => window.removeEventListener('scroll', scrollHandler));
 
     const ilceKatman = L.geoJSON(ilceGeo, {
       style: (feature) => {

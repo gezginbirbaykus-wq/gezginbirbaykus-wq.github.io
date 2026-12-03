@@ -97,8 +97,10 @@ export async function haritaSrbYukle() {
     });
 
     const tooltipGizle = () => { if (srbTooltip) srbTooltip.style.display = 'none'; };
-    window.addEventListener('scroll', tooltipGizle, { passive: true });
+    const scrollHandler = () => tooltipGizle();
+    window.addEventListener('scroll', scrollHandler, { passive: true });
     srbEl.addEventListener('mouseleave', tooltipGizle);
+    window.addEventListener('pagehide', () => window.removeEventListener('scroll', scrollHandler));
 
     const opstineKatman = L.geoJSON(opstineGeo, {
       style: (feature) => {

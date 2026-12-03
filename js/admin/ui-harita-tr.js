@@ -63,9 +63,15 @@ export async function adminTrHaritaYukle() {
     });
     new ResetCtrl().addTo(harita);
 
-    const tooltip = document.createElement('div');
-    tooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
-    document.body.appendChild(tooltip);
+    // Tooltip — HTML'deki static element kullan, DOM'a append etme
+    let tooltip = document.getElementById('admin-harita-tooltip');
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'admin-harita-tooltip';
+      tooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
+      document.body.appendChild(tooltip);
+    }
+    tooltip.style.display = 'none';
 
     harita.on('mousemove', e => {
       if (tooltip.style.display !== 'none') {

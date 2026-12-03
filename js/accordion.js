@@ -62,51 +62,59 @@ async function yukle() {
     root.innerHTML = '';
 
     // ── Arama ────────────────────────────────────────────────────────────
-    const aramaInput   = document.getElementById('arama-input');
+    const aramaInput    = document.getElementById('arama-input');
     const aramaSonuclar = document.getElementById('arama-sonuclar');
-    const aramaListe   = document.getElementById('arama-liste');
-    const aramaBilgi   = document.getElementById('arama-bilgi');
+    const aramaListe    = document.getElementById('arama-liste');
+    const aramaBilgi    = document.getElementById('arama-bilgi');
+
+    // O(1) lookup için Map'ler
+    const ulkeMap = new Map(ulkeler.map(u => [u.id, u]));
+    const ilMap   = new Map(iller.map(i => [i.id, i]));
+
+    let aramaTimer = null;
 
     aramaInput.addEventListener('input', () => {
-      const q = aramaInput.value.trim().toLowerCase();
-      if (!q) {
-        aramaSonuclar.style.display = 'none';
-        root.style.display = '';
-        return;
-      }
-      root.style.display = 'none';
-      aramaSonuclar.style.display = '';
-
-      const sonuclar = [];
-
-      ulkeler.forEach(ulke => {
-        if (ulke.ad.toLowerCase().includes(q))
-          sonuclar.push({ tip: 'ulke', ad: ulke.ad, href: `./ulke.html?id=${ulke.id}`, foto: ulke.fotograf, emoji: '🌍' });
-      });
-
-      iller.forEach(il => {
-        if (il.ad.toLowerCase().includes(q)) {
-          const ulke = ulkeler.find(u => u.id === il.ulkeId);
-          sonuclar.push({ tip: 'il', ad: il.ad, alt: ulke ? ulke.ad : '', href: `./il.html?id=${il.id}`, foto: il.fotograf, emoji: '🏙️', plaka: il.plaka });
+      clearTimeout(aramaTimer);
+      aramaTimer = setTimeout(() => {
+        const q = aramaInput.value.trim().toLowerCase();
+        if (!q) {
+          aramaSonuclar.style.display = 'none';
+          root.style.display = '';
+          return;
         }
-      });
+        root.style.display = 'none';
+        aramaSonuclar.style.display = '';
 
-      ilceler.forEach(ilce => {
-        if (ilce.ad.toLowerCase().includes(q)) {
-          const il   = iller.find(i => i.id === ilce.ilId);
-          const ulke = il ? ulkeler.find(u => u.id === il.ulkeId) : null;
-          const yol  = [ulke?.ad, il?.ad].filter(Boolean).join(' › ');
-          sonuclar.push({ tip: 'ilce', ad: ilce.ad, alt: yol, href: `./ilce.html?id=${ilce.id}`, foto: ilce.fotograf, emoji: '📍' });
+        const sonuclar = [];
+
+        ulkeler.forEach(ulke => {
+          if (ulke.ad.toLowerCase().includes(q))
+            sonuclar.push({ tip: 'ulke', ad: ulke.ad, href: `./ulke.html?id=${ulke.id}`, foto: ulke.fotograf, emoji: '🌍' });
+        });
+
+        iller.forEach(il => {
+          if (il.ad.toLowerCase().includes(q)) {
+            const ulke = ulkeMap.get(il.ulkeId);
+            sonuclar.push({ tip: 'il', ad: il.ad, alt: ulke ? ulke.ad : '', href: `./il.html?id=${il.id}`, foto: il.fotograf, emoji: '🏙️', plaka: il.plaka });
+          }
+        });
+
+        ilceler.forEach(ilce => {
+          if (ilce.ad.toLowerCase().includes(q)) {
+            const il   = ilMap.get(ilce.ilId);
+            const ulke = il ? ulkeMap.get(il.ulkeId) : null;
+            const yol  = [ulke?.ad, il?.ad].filter(Boolean).join(' › ');
+            sonuclar.push({ tip: 'ilce', ad: ilce.ad, alt: yol, href: `./ilce.html?id=${ilce.id}`, foto: ilce.fotograf, emoji: '📍' });
+          }
+        });
+
+        if (!sonuclar.length) {
+          aramaBilgi.textContent = `"${aramaInput.value}" için sonuç bulunamadı.`;
+          aramaListe.innerHTML = '';
+          return;
         }
-      });
 
-      if (!sonuclar.length) {
-        aramaBilgi.textContent = `"${aramaInput.value}" için sonuç bulunamadı.`;
-        aramaListe.innerHTML = '';
-        return;
-      }
-
-      aramaBilgi.textContent = `${sonuclar.length} sonuç bulundu`;
+        aramaBilgi.textContent = `${sonuclar.length} sonuç bulundu`;
       aramaListe.innerHTML = '';
       sonuclar.forEach(s => {
         const a = document.createElement('a');
@@ -141,6 +149,7 @@ async function yukle() {
         a.appendChild(fotoDiv); a.appendChild(infoDiv); a.appendChild(tipEl);
         aramaListe.appendChild(a);
       });
+      }, 150); // debounce
     });
 
     // ── Accordion ────────────────────────────────────────────────────────
@@ -206,61 +215,146 @@ async function yukle() {
           </div>`;
       }
 
-      // İl + ilçe satırları
-      const illerHTML = ulkeIller.length === 0
-        ? '<p class="akordeon-bos">Henüz il eklenmemiş.</p>'
-        : ulkeIller.map(il => {
-            const ilIlceler = ilceler.filter(ilce => ilce.ilId === il.id);
-            return `
-              <div class="akordeon-il">
-                <button class="akordeon-il-btn" aria-expanded="false">
-                  <div class="akordeon-il-sol">
-                    <div class="akordeon-foto akordeon-foto-sm">
-                      ${il.fotograf ? `<img src="${il.fotograf}" alt="${il.ad}" />` : '🏙️'}
-                    </div>
-                    <span class="akordeon-il-ad">${il.ad}</span>
-                    ${il.plaka ? `<span class="akordeon-plaka">${il.plaka}</span>` : ''}
-                  </div>
-                  <span class="akordeon-ok">›</span>
-                </button>
-                <div class="akordeon-ilceler" hidden>
-                  ${ilIlceler.length === 0
-                    ? '<p class="akordeon-bos">Henüz ilçe eklenmemiş.</p>'
-                    : `<div class="story-grid akordeon-story">${ilIlceler.map(ilce => `
-                        <a href="./ilce.html?id=${ilce.id}" class="story-card">
-                          <div class="story-ring">
-                            <div class="story-inner">
-                              ${ilce.fotograf ? `<img src="${ilce.fotograf}" alt="${ilce.ad}" />` : '📍'}
-                            </div>
-                          </div>
-                          <span class="story-name">${ilce.ad}</span>
-                        </a>`).join('')}</div>`
-                  }
-                </div>
-              </div>`;
-          }).join('');
+      // İl + ilçe satırları — DOM API ile güvenli render
+      const illerDiv = document.createElement('div');
+      if (ulkeIller.length === 0) {
+        illerDiv.innerHTML = '<p class="akordeon-bos">Henüz il eklenmemiş.</p>';
+      } else {
+        ulkeIller.forEach(il => {
+          const ilIlceler = ilceler.filter(ilce => ilce.ilId === il.id);
+
+          const ilEl = document.createElement('div');
+          ilEl.className = 'akordeon-il';
+
+          // İl butonu
+          const ilBtn = document.createElement('button');
+          ilBtn.className = 'akordeon-il-btn';
+          ilBtn.setAttribute('aria-expanded', 'false');
+
+          const ilSol = document.createElement('div');
+          ilSol.className = 'akordeon-il-sol';
+
+          const ilFoto = document.createElement('div');
+          ilFoto.className = 'akordeon-foto akordeon-foto-sm';
+          if (il.fotograf) {
+            const img = document.createElement('img');
+            img.src = il.fotograf; img.alt = il.ad;
+            ilFoto.appendChild(img);
+          } else { ilFoto.textContent = '🏙️'; }
+
+          const ilAdEl = document.createElement('span');
+          ilAdEl.className = 'akordeon-il-ad';
+          ilAdEl.textContent = il.ad;
+
+          ilSol.appendChild(ilFoto);
+          ilSol.appendChild(ilAdEl);
+
+          if (il.plaka) {
+            const plakaEl = document.createElement('span');
+            plakaEl.className = 'akordeon-plaka';
+            plakaEl.textContent = il.plaka;
+            ilSol.appendChild(plakaEl);
+          }
+
+          const okEl = document.createElement('span');
+          okEl.className = 'akordeon-ok';
+          okEl.textContent = '›';
+
+          ilBtn.appendChild(ilSol);
+          ilBtn.appendChild(okEl);
+
+          // İlçeler div
+          const ilcelerDiv = document.createElement('div');
+          ilcelerDiv.className = 'akordeon-ilceler';
+          ilcelerDiv.setAttribute('hidden', '');
+
+          if (ilIlceler.length === 0) {
+            ilcelerDiv.innerHTML = '<p class="akordeon-bos">Henüz ilçe eklenmemiş.</p>';
+          } else {
+            const grid = document.createElement('div');
+            grid.className = 'story-grid akordeon-story';
+            ilIlceler.forEach(ilce => {
+              const a = document.createElement('a');
+              a.href = `./ilce.html?id=${encodeURIComponent(ilce.id)}`;
+              a.className = 'story-card';
+
+              const ring = document.createElement('div');
+              ring.className = 'story-ring';
+              const inner = document.createElement('div');
+              inner.className = 'story-inner';
+              if (ilce.fotograf) {
+                const img = document.createElement('img');
+                img.src = ilce.fotograf; img.alt = ilce.ad;
+                inner.appendChild(img);
+              } else { inner.textContent = '📍'; }
+              ring.appendChild(inner);
+
+              const nameEl = document.createElement('span');
+              nameEl.className = 'story-name';
+              nameEl.textContent = ilce.ad;
+
+              a.appendChild(ring);
+              a.appendChild(nameEl);
+              grid.appendChild(a);
+            });
+            ilcelerDiv.appendChild(grid);
+          }
+
+          ilEl.appendChild(ilBtn);
+          ilEl.appendChild(ilcelerDiv);
+          illerDiv.appendChild(ilEl);
+        });
+      }
 
       const ulkeEl = document.createElement('div');
       ulkeEl.className = 'akordeon-ulke';
-      ulkeEl.innerHTML = `
-        <button class="akordeon-ulke-btn" aria-expanded="false">
-          <div class="akordeon-ulke-sol">
-            <div class="akordeon-foto">
-              ${ulke.fotograf ? `<img src="${ulke.fotograf}" alt="${ulke.ad}" />` : '🌍'}
-            </div>
-            <span class="akordeon-ulke-ad">${ulke.ad}</span>
-          </div>
-          <span class="akordeon-ok">›</span>
-        </button>
-        <div class="akordeon-iller" hidden>
-          ${haritaHTML}
-          ${illerHTML}
-        </div>`;
 
+      // Ülke butonu
+      const ulkeBtn2 = document.createElement('button');
+      ulkeBtn2.className = 'akordeon-ulke-btn';
+      ulkeBtn2.setAttribute('aria-expanded', 'false');
+
+      const ulkeSol = document.createElement('div');
+      ulkeSol.className = 'akordeon-ulke-sol';
+
+      const ulkeFoto = document.createElement('div');
+      ulkeFoto.className = 'akordeon-foto';
+      if (ulke.fotograf) {
+        const img = document.createElement('img');
+        img.src = ulke.fotograf; img.alt = ulke.ad;
+        ulkeFoto.appendChild(img);
+      } else { ulkeFoto.textContent = '🌍'; }
+
+      const ulkeAdEl = document.createElement('span');
+      ulkeAdEl.className = 'akordeon-ulke-ad';
+      ulkeAdEl.textContent = ulke.ad;
+
+      const ulkeOk = document.createElement('span');
+      ulkeOk.className = 'akordeon-ok';
+      ulkeOk.textContent = '›';
+
+      ulkeSol.appendChild(ulkeFoto);
+      ulkeSol.appendChild(ulkeAdEl);
+      ulkeBtn2.appendChild(ulkeSol);
+      ulkeBtn2.appendChild(ulkeOk);
+
+      const ulkeIllerDiv2 = document.createElement('div');
+      ulkeIllerDiv2.className = 'akordeon-iller';
+      ulkeIllerDiv2.setAttribute('hidden', '');
+
+      if (haritaHTML) {
+        const haritaWrap = document.createElement('div');
+        haritaWrap.innerHTML = haritaHTML;
+        ulkeIllerDiv2.appendChild(haritaWrap.firstElementChild);
+      }
+      ulkeIllerDiv2.appendChild(illerDiv);
+
+      ulkeEl.appendChild(ulkeBtn2);
+      ulkeEl.appendChild(ulkeIllerDiv2);
       root.appendChild(ulkeEl);
 
-      const ulkeBtn      = ulkeEl.querySelector('.akordeon-ulke-btn');
-      const ulkeIllerDiv = ulkeEl.querySelector('.akordeon-iller');
+      const ulkeBtn      = ulkeBtn2;
+      const ulkeIllerDiv = ulkeIllerDiv2;
 
       // Türkiye (ilk sırada) varsayılan açık
       let haritaYuklendi = false;
