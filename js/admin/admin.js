@@ -48,6 +48,17 @@ authDinle(
   }
 );
 
+// ── Şifre göster/gizle ───────────────────────────────────────────────────
+const sifreInput = document.getElementById('sifre');
+const sifreBtn   = document.getElementById('sifre-goster');
+if (sifreBtn && sifreInput) {
+  sifreBtn.addEventListener('click', () => {
+    const gizli = sifreInput.type === 'password';
+    sifreInput.type   = gizli ? 'text' : 'password';
+    sifreBtn.textContent = gizli ? '🙈' : '👁';
+  });
+}
+
 document.getElementById('login-form').addEventListener('submit', async e => {
   e.preventDefault();
   const alertEl = document.getElementById('login-alert');
