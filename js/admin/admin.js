@@ -20,7 +20,6 @@ import { illeriYukle,  getIller,  ilFormBagla, ilSelectleriniDoldur, ilListesini
 import {
   ilceleriYukle, getIlceler,
   ilceFormBagla, ilceSelectleriniDoldur, ilceListesiniGuncelle,
-  ilceDuzenleIlSelectDoldur,
 } from './ui-ilce.js';
 import { adminTrHaritaYukle }  from './ui-harita-tr.js';
 import { adminSrbHaritaYukle } from './ui-harita-srb.js';
@@ -163,41 +162,9 @@ async function _baslat() {
   // Liste render (ülke bilgisiyle)
   ilListesiniGuncelle(getUlkeler());
   ilceListesiniGuncelle(getIller());
-
-  // ilce.js'teki "düzenle" butonu tıklandığında il seçimini doldur
-  _ilceDuzenleKoprugKur();
 }
 
 function _selectleriDoldur() {
   ilSelectleriniDoldur(getUlkeler());
   ilceSelectleriniDoldur(getUlkeler(), getIller());
-}
-
-/** ui-ilce'deki duzenle() çağrısı hidden input üzerinden tetikler;
- *  burada parent olarak il bilgisini tamamlarız. */
-function _ilceDuzenleKoprugKur() {
-  // ui-ilce.js _duzenle() fonksiyonu hidden input'a ilId yazar,
-  // biz burada MutationObserver ile değişimi yakalayıp il seçimini doldururuz.
-  const hiddenEl = document.getElementById('_ilce-duzenle-il-id');
-  if (!hiddenEl) return;
-
-  const observer = new MutationObserver(() => {
-    const ilId = hiddenEl.value;
-    if (!ilId) return;
-    const il = getIller().find(i => i.id === ilId);
-    if (!il) return;
-    ilceDuzenleIlSelectDoldur(il.ulkeId, ilId, getIller());
-    hiddenEl.value = ''; // işlendi, sıfırla
-  });
-  observer.observe(hiddenEl, { attributes: true, attributeFilter: ['value'] });
-
-  // value değişimi attribute değil property olduğu için input event de dinle
-  hiddenEl.addEventListener('change', () => {
-    const ilId = hiddenEl.value;
-    if (!ilId) return;
-    const il = getIller().find(i => i.id === ilId);
-    if (!il) return;
-    ilceDuzenleIlSelectDoldur(il.ulkeId, ilId, getIller());
-    hiddenEl.value = '';
-  });
 }

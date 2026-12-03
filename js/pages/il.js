@@ -122,10 +122,4 @@ async function yukle() {
   }
 }
 
-  el.content = content;
-}
-
-  el.content = content;
-}
-
 yukle();

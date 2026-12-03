@@ -248,22 +248,22 @@ function _duzenle(id) {
   _previewGuncelle('kapak-fotograf', 'kapak-upload-area', 'ilce-kapak-fotograf', ilce.kapakFotograf);
 
   // Ülke seçimi → il filtreleme
-  const ulkeEl = document.getElementById('ilce-ulke');
-  if (ulkeEl) ulkeEl.value = '';
-
-  const ilceIlId = ilce.ilId;
-  document.getElementById('_ilce-duzenle-il-id').value = ilceIlId || '';
+  ilceDuzenleIlSelectDoldur(null, ilce.ilId);
 
   document.getElementById('ilce-kaydet-btn').textContent  = 'Değişiklikleri Kaydet';
   document.getElementById('ilce-iptal-btn').style.display = '';
   document.getElementById('ilce-form').scrollIntoView({ behavior: 'smooth' });
 }
 
-/** Dışarıdan (admin.js) çağrılır: ülke + il seçimini doldurur. */
+/** Dışarıdan (admin.js) veya _duzenle içinden çağrılır: ülke + il seçimini doldurur. */
 export function ilceDuzenleIlSelectDoldur(ulkeId, ilId, iller) {
+  // iller verilmemişse ui-il.js'in güncel listesini kullan
+  const illerRef = Array.isArray(iller) && iller.length ? iller : getIller();
+  const il = illerRef.find(i => i.id === ilId);
+  const hedefUlkeId = ulkeId || il?.ulkeId || '';
   const ulkeEl = document.getElementById('ilce-ulke');
-  if (ulkeEl) ulkeEl.value = ulkeId || '';
-  _ilSelectDoldur(ulkeId, iller, ilId);
+  if (ulkeEl && hedefUlkeId) ulkeEl.value = hedefUlkeId;
+  _ilSelectDoldur(hedefUlkeId, illerRef, ilId);
 }
 
 async function _sil(id) {
@@ -326,48 +326,69 @@ function _renderIcerikFotolar() {
     return;
   }
 
-  liste.innerHTML = _icerikFotolar.map((url, i) => `
-    <div class="icerik-foto-item" draggable="true" data-idx="${i}">
-      <img src="${url}" alt="foto ${i + 1}" />
-      <div class="icerik-foto-info">
-        <span class="icerik-foto-etiket" title="Kopyala" data-kopya="${i}" style="cursor:copy;">[foto:${i + 1}]</span>
-        <span style="font-size:0.72rem;color:var(--text-muted);">tıkla → kopyala</span>
-      </div>
-      <div class="icerik-foto-actions">
-        <button type="button" class="icerik-btn" data-tasi="${i}" data-yon="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="icerik-btn" data-tasi="${i}" data-yon="1"  ${i === _icerikFotolar.length - 1 ? 'disabled' : ''}>↓</button>
-        <button type="button" class="icerik-btn" data-kirp="${i}">✂️</button>
-        <button type="button" class="icerik-btn icerik-btn-sil" data-sil="${i}">✕</button>
-      </div>
-    </div>`).join('');
+  liste.innerHTML = '';
+  _icerikFotolar.forEach((url, i) => {
+    const item = document.createElement('div');
+    item.className = 'icerik-foto-item';
+    item.draggable = true;
+    item.dataset.idx = i;
 
-  liste.querySelectorAll('[data-kopya]').forEach(el =>
-    el.addEventListener('click', () => navigator.clipboard.writeText(`[foto:${parseInt(el.dataset.kopya) + 1}]`)));
+    const img = document.createElement('img');
+    img.src = url;                   // URL string olarak atanır, HTML parse edilmez
+    img.alt = `foto ${i + 1}`;
+    item.appendChild(img);
 
-  liste.querySelectorAll('[data-tasi]').forEach(btn =>
-    btn.addEventListener('click', () => {
-      const i = parseInt(btn.dataset.tasi);
-      const j = i + parseInt(btn.dataset.yon);
-      if (j >= 0 && j < _icerikFotolar.length) {
-        [_icerikFotolar[i], _icerikFotolar[j]] = [_icerikFotolar[j], _icerikFotolar[i]];
-        _renderIcerikFotolar();
-      }
-    }));
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'icerik-foto-info';
+    const etiket = document.createElement('span');
+    etiket.className = 'icerik-foto-etiket';
+    etiket.title = 'Kopyala';
+    etiket.style.cursor = 'copy';
+    etiket.textContent = `[foto:${i + 1}]`;
+    etiket.addEventListener('click', () => navigator.clipboard.writeText(`[foto:${i + 1}]`));
+    const altYazi = document.createElement('span');
+    altYazi.style.cssText = 'font-size:0.72rem;color:var(--text-muted);';
+    altYazi.textContent = 'tıkla → kopyala';
+    infoDiv.appendChild(etiket);
+    infoDiv.appendChild(altYazi);
+    item.appendChild(infoDiv);
 
-  liste.querySelectorAll('[data-kirp]').forEach(btn =>
-    btn.addEventListener('click', () => {
-      const i = parseInt(btn.dataset.kirp);
-      kirpmaAc(_icerikFotolar[i], null, url => {
-        _icerikFotolar[i] = url;
-        _renderIcerikFotolar();
-      });
-    }));
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'icerik-foto-actions';
 
-  liste.querySelectorAll('[data-sil]').forEach(btn =>
-    btn.addEventListener('click', () => {
-      _icerikFotolar.splice(parseInt(btn.dataset.sil), 1);
-      _renderIcerikFotolar();
-    }));
+    const yukBtn = document.createElement('button');
+    yukBtn.type = 'button'; yukBtn.className = 'icerik-btn';
+    yukBtn.textContent = '↑'; if (i === 0) yukBtn.disabled = true;
+    yukBtn.addEventListener('click', () => {
+      if (i > 0) { [_icerikFotolar[i], _icerikFotolar[i - 1]] = [_icerikFotolar[i - 1], _icerikFotolar[i]]; _renderIcerikFotolar(); }
+    });
+
+    const asagiBtn = document.createElement('button');
+    asagiBtn.type = 'button'; asagiBtn.className = 'icerik-btn';
+    asagiBtn.textContent = '↓'; if (i === _icerikFotolar.length - 1) asagiBtn.disabled = true;
+    asagiBtn.addEventListener('click', () => {
+      if (i < _icerikFotolar.length - 1) { [_icerikFotolar[i], _icerikFotolar[i + 1]] = [_icerikFotolar[i + 1], _icerikFotolar[i]]; _renderIcerikFotolar(); }
+    });
+
+    const kirpBtn = document.createElement('button');
+    kirpBtn.type = 'button'; kirpBtn.className = 'icerik-btn';
+    kirpBtn.textContent = '✂️';
+    kirpBtn.addEventListener('click', () => {
+      kirpmaAc(_icerikFotolar[i], null, newUrl => { _icerikFotolar[i] = newUrl; _renderIcerikFotolar(); });
+    });
+
+    const silBtn = document.createElement('button');
+    silBtn.type = 'button'; silBtn.className = 'icerik-btn icerik-btn-sil';
+    silBtn.textContent = '✕';
+    silBtn.addEventListener('click', () => { _icerikFotolar.splice(i, 1); _renderIcerikFotolar(); });
+
+    actionsDiv.appendChild(yukBtn);
+    actionsDiv.appendChild(asagiBtn);
+    actionsDiv.appendChild(kirpBtn);
+    actionsDiv.appendChild(silBtn);
+    item.appendChild(actionsDiv);
+    liste.appendChild(item);
+  });
 
   _dragDropBagla(liste);
 }

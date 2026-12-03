@@ -39,6 +39,7 @@ async function yukle() {
 
   document.title = `${ilce.ad} Gezilecek Yerler — Gezginbirbaykus`;
   document.getElementById('bc-ilce').textContent = ilce.ad;
+  canonicalAyarla(`https://gezginbirbaykus-wq.github.io/ilce.html?id=${ilceId}`);
 
   // Meta description
   let metaDesc = document.querySelector('meta[name="description"]');
@@ -105,8 +106,8 @@ async function yukle() {
     if (ilEntity) {
       const il = { id: ilEntity.id, ad: ilEntity.ad, ulkeId: ilEntity.ulkeId };
 
-      // İl ve ülkeyi aynı anda çek
-      const ulkeEntity = il.ulkeId ? await container.ulke.getById().execute(il.ulkeId) : null;      const ulke = ulkeEntity ? { id: ulkeEntity.id, ad: ulkeEntity.ad } : null;
+      const ulkeEntity = il.ulkeId ? await container.ulke.getById().execute(il.ulkeId) : null;
+      const ulke = ulkeEntity ? { id: ulkeEntity.id, ad: ulkeEntity.ad } : null;
 
       const ilLink = document.getElementById('bc-il-link');
       ilLink.textContent = il.ad;

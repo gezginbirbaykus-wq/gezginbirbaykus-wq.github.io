@@ -6,6 +6,7 @@
  */
 import { getContainer } from './infrastructure/DIContainer.js';
 import { initTheme } from './theme.js';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.es.mjs';
 
 initTheme();
 
@@ -127,7 +128,7 @@ async function yukle() {
         fotoDiv.className = 'arama-foto';
         if (s.foto) {
           const img = document.createElement('img');
-          img.src = s.foto; img.alt = s.ad;
+          img.src = DOMPurify.sanitize(s.foto); img.alt = s.ad;
           fotoDiv.appendChild(img);
         } else {
           fotoDiv.textContent = s.emoji;
@@ -366,9 +367,9 @@ async function yukle() {
         if (!haritaYuklendi) {
           haritaYuklendi = true;
           if (isTurkiye) {
-            import('./harita-tr.js').then(m => m.haritaTrYukle());
+            import('./harita-tr.js').then(m => m.haritaTrYukle()).catch(err => console.error('TR harita yüklenemedi:', err));
           } else if (isSirbistan) {
-            import('./harita-srb.js').then(m => m.haritaSrbYukle());
+            import('./harita-srb.js').then(m => m.haritaSrbYukle()).catch(err => console.error('SRB harita yüklenemedi:', err));
           }
         } else {
           if (isTurkiye  && window._trHarita)  window._trHarita.invalidateSize();

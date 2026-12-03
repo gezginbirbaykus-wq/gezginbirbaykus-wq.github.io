@@ -82,7 +82,7 @@ function _formOlaylariBagla(onKayit) {
       const data = {
         ad:       document.getElementById('ulke-ad').value.trim(),
         fotograf: document.getElementById('ulke-fotograf').value,
-        aciklama: '',
+        aciklama: document.getElementById('ulke-aciklama')?.value.trim() ?? (editId ? (_ulkeler.find(u => u.id === editId)?.aciklama ?? '') : ''),
       };
 
       if (editId) {
@@ -113,6 +113,8 @@ function _duzenle(id) {
   document.getElementById('ulke-edit-id').value  = id;
   document.getElementById('ulke-ad').value       = ulke.ad || '';
   document.getElementById('ulke-fotograf').value = ulke.fotograf || '';
+  const aciklamaEl = document.getElementById('ulke-aciklama');
+  if (aciklamaEl) aciklamaEl.value = ulke.aciklama || '';
 
   _previewGuncelle('ulke-story', ulke.fotograf);
 

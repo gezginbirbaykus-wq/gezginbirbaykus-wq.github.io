@@ -77,9 +77,17 @@ export async function adminSrbHaritaYukle() {
     new SrbReset().addTo(srbHarita);
 
     // Tooltip
-    const tooltip = document.createElement('div');
-    tooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
-    document.body.appendChild(tooltip);
+    let tooltip = document.getElementById('srb-admin-harita-tooltip');
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'srb-admin-harita-tooltip';
+      tooltip.style.cssText = 'position:fixed;background:rgba(255,255,255,0.97);border:1px solid #DEB898;border-radius:10px;padding:7px 13px;font-size:0.82rem;font-weight:700;color:#2A1F16;box-shadow:0 4px 16px rgba(0,0,0,0.12);pointer-events:none;z-index:9999;display:none;white-space:nowrap;';
+      document.body.appendChild(tooltip);
+    }
+    tooltip.style.display = 'none';
+
+    // O(1) lookup için Map
+    const featureIdxMap = new Map(opstineGeo.features.map((f, i) => [f, String(i)]));
 
     let seciliLayer = null;
     let seciliIdx   = null;
@@ -87,13 +95,13 @@ export async function adminSrbHaritaYukle() {
     // ── GeoJSON katmanı ───────────────────────────────────────────────────
     const opstineKatman = L.geoJSON(opstineGeo, {
       style: feature => {
-        const idx = String(opstineGeo.features.indexOf(feature));
+        const idx = featureIdxMap.get(feature);
         const p   = srbEslesme[idx] ?? 0;
         const k   = srbEslesme[idx] !== undefined;
         return { fillColor: srbFill(p, k), fillOpacity: srbOpak(p, k), color: '#b8a898', weight: 0.5, opacity: 1 };
       },
       onEachFeature: (feature, layer) => {
-        const idx = String(opstineGeo.features.indexOf(feature));
+        const idx = featureIdxMap.get(feature);
 
         layer.on({
           mouseover(e) {
@@ -104,9 +112,16 @@ export async function adminSrbHaritaYukle() {
             const ad    = srbTopoAd[idx]    || feature.properties?.NAME_2 || '';
             const okrug = srbTopoOkrug[idx] || feature.properties?.NAME_1 || '';
             if (ad) {
-              tooltip.innerHTML =
-                `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${srbFill(p, k)};margin-right:6px;vertical-align:middle;border:1px solid #ccc;"></span>${ad}` +
-                `<span style="display:block;font-size:0.71rem;color:#9B6240;font-weight:400;">${okrug}</span>`;
+              tooltip.innerHTML = '';
+              const dot = document.createElement('span');
+              dot.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;background:${srbFill(p,k)};margin-right:6px;vertical-align:middle;border:1px solid #ccc;`;
+              const adEl = document.createTextNode(ad);
+              const okrugEl = document.createElement('span');
+              okrugEl.style.cssText = 'display:block;font-size:0.71rem;color:#9B6240;font-weight:400;';
+              okrugEl.textContent = okrug;
+              tooltip.appendChild(dot);
+              tooltip.appendChild(adEl);
+              tooltip.appendChild(okrugEl);
               tooltip.style.display = 'block';
             }
           },
@@ -127,7 +142,6 @@ export async function adminSrbHaritaYukle() {
             const mevcutAd    = srbTopoAd[idx]    || feature.properties?.NAME_2 || '';
             const mevcutOkrug = srbTopoOkrug[idx] || feature.properties?.NAME_1 || '';
             const mevcutPuan  = srbEslesme[idx]   ?? 0;
-
             const okrugDoldur = mevcutOkrug || _yakinOkrugTahmini(idx, opstineGeo, srbTopoOkrug);
 
             document.getElementById('srb-topo-ad-input').value    = mevcutAd;
