@@ -186,15 +186,11 @@ function _formOlaylariBagla(getIller, getUlkeler, onKayit) {
     btn.disabled = true; btn.textContent = 'Kaydediliyor...';
 
     try {
-      const durumRadio = document.querySelector('input[name="ilce-durum"]:checked');
-      const durum = durumRadio ? durumRadio.value : 'gezilmedi';
-      // durum → puan eşlemesi (entity ile tutarlı)
-      const otoPuan = durum === 'gezildi' ? 5 : durum === 'kismen' ? 3 : durum === 'gecildi' ? 1 : 0;
+      const puan = parseInt(document.getElementById('ilce-puan')?.value ?? '0');
       const data = {
         ilId:           document.getElementById('ilce-il').value,
         ad:             document.getElementById('ilce-ad').value.trim(),
-        durum,
-        puan:           otoPuan,
+        puan,
         aciklama:       document.getElementById('ilce-aciklama').value.trim(),
         fotograf:       document.getElementById('ilce-fotograf').value,
         kapakFotograf:  document.getElementById('ilce-kapak-fotograf').value,
@@ -240,8 +236,9 @@ function _duzenle(id) {
   document.getElementById('ilce-harita').value    = ilce.haritaEmbed || '';
   document.getElementById('ilce-instagram').value = ilce.instagram || '';
 
-  const durumEl = document.querySelector(`input[name="ilce-durum"][value="${ilce.durum || 'gezilmedi'}"]`);
-  if (durumEl) durumEl.checked = true;
+  // Puan select
+  const puanEl = document.getElementById('ilce-puan');
+  if (puanEl) puanEl.value = String(ilce.puan ?? 0);
 
   editorDoldur(ilce.aciklama);
 
@@ -286,6 +283,8 @@ function _formuSifirla() {
   document.getElementById('ilce-edit-id').value          = '';
   document.getElementById('ilce-kaydet-btn').textContent  = 'İlçe Ekle';
   document.getElementById('ilce-iptal-btn').style.display = 'none';
+  const puanEl = document.getElementById('ilce-puan');
+  if (puanEl) puanEl.value = '0';
   editorSifirla();
   _icerikFotolar = [];
   _renderIcerikFotolar();

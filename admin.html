@@ -218,27 +218,17 @@
               <input type="text" id="ilce-ad" required placeholder="Beşiktaş" />
             </div>
 
-            <!-- Gezi Durumu -->
+            <!-- Gezi Puanı -->
             <div class="form-group">
-              <label>Gezi Durumu</label>
-              <div class="durum-sec-wrap">
-                <label class="durum-sec-btn">
-                  <input type="radio" name="ilce-durum" value="gezilmedi" checked />
-                  <span class="durum-sec-ic durum-gezilmedi">⬜ Gezilmedi</span>
-                </label>
-                <label class="durum-sec-btn">
-                  <input type="radio" name="ilce-durum" value="gezildi" />
-                  <span class="durum-sec-ic durum-gezildi">✅ Gezildi</span>
-                </label>
-                <label class="durum-sec-btn">
-                  <input type="radio" name="ilce-durum" value="kismen" />
-                  <span class="durum-sec-ic durum-kismen">🔵 Kısmen</span>
-                </label>
-                <label class="durum-sec-btn">
-                  <input type="radio" name="ilce-durum" value="gecildi" />
-                  <span class="durum-sec-ic durum-gecildi">🟡 Yoldan Geçildi</span>
-                </label>
-              </div>
+              <label>Gezi Puanı</label>
+              <select id="ilce-puan" style="padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:0.9rem;background:var(--bg-card);color:var(--text-main);width:100%;">
+                <option value="0">0 — Gitmedim</option>
+                <option value="1">1 — Yoldan geçtim</option>
+                <option value="2">2 — Az gezdim</option>
+                <option value="3">3 — Orta gezdim</option>
+                <option value="4">4 — Çok gezdim</option>
+                <option value="5">5 — Her yerini gezdim</option>
+              </select>
             </div>
 
             <!-- Zengin Metin Editörü -->
