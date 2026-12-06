@@ -18,7 +18,7 @@ export class Il {
     this.ulkeId = ulkeId;
     this.plaka = plaka === null || plaka === '' || plaka === undefined
       ? null
-      : (isNaN(Number(plaka)) ? plaka : Number(plaka));
+      : String(plaka).trim(); // string olarak sakla, "06" → "06"
     this.fotograf = fotograf;
     this.kapakFotograf = kapakFotograf;
     this.olusturuldu = olusturuldu;
@@ -33,10 +33,8 @@ export class Il {
     if (!this.ulkeId) {
       throw new Error('İl bir ülkeye bağlı olmalıdır');
     }
-    if (this.plaka && isNaN(Number(this.plaka)) && !/^[A-Z]{1,3}-\d+$/.test(String(this.plaka).toUpperCase())) {
-      throw new Error('Plaka kodu geçersiz');
-    }
-    if (this.plaka !== null && Number(this.plaka) === 0) {
+    // Plaka: "06", "34", "BG-01" gibi formatlar geçerli
+    if (this.plaka !== null && this.plaka.trim() === '') {
       throw new Error('Plaka kodu geçersiz');
     }
   }

@@ -30,7 +30,7 @@ test('Ulke: 100+ karakter ad hata fırlatır', () => {
 
 test('Il: geçerli veri oluşturulur', () => {
   const i = new Il({ ad: 'İstanbul', ulkeId: 'u1', plaka: '34' });
-  assert.equal(i.plaka, 34); // sayıya çevrilir
+  assert.equal(i.plaka, '34'); // string olarak kalır
 });
 
 test('Il: ulkeId olmadan hata fırlatır', () => {
@@ -38,12 +38,17 @@ test('Il: ulkeId olmadan hata fırlatır', () => {
 });
 
 test('Il: geçersiz plaka hata fırlatır', () => {
-  assert.throws(() => new Il({ ad: 'X', ulkeId: 'u1', plaka: 'GECERSIZ123ABC' }), /geçersiz/);
+  assert.throws(() => new Il({ ad: 'X', ulkeId: 'u1', plaka: '  ' }), /geçersiz/);
 });
 
 test('Il: string plaka (BG-01) kabul edilir', () => {
   const i = new Il({ ad: 'X', ulkeId: 'u1', plaka: 'BG-01' });
   assert.equal(i.plaka, 'BG-01');
+});
+
+test('Il: sifirla baslayan plaka (06) string kalir', () => {
+  const i = new Il({ ad: 'X', ulkeId: 'u1', plaka: '06' });
+  assert.equal(i.plaka, '06');
 });
 
 test('Il: plaka boş string null olur', () => {
